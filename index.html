@@ -124,7 +124,7 @@ footer a{color:var(--navy)}
 [hidden]{display:none!important}
 #cuenta,#catR,#qInfo,#res,#list{scroll-margin-top:84px}
 @media(max-width:900px){.hero{padding:36px 0 44px}.hero>.wrap{grid-template-columns:minmax(0,1fr);gap:32px}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum div:nth-child(3){border-left:0}.sum div:nth-child(n+3){border-top:1px solid var(--line)}.steps .wrap{grid-template-columns:minmax(0,1fr);gap:22px}.steps .wrap>div{padding:0}.steps .wrap>div+div{border-left:0;border-top:1px solid var(--line);padding-top:22px}}
-@media(max-width:520px){.wrap{padding:0 18px}.ticks{grid-template-columns:minmax(0,1fr)}form .grid{grid-template-columns:minmax(0,1fr)}.panel{padding:22px}header .btns button{padding:8px 10px;font-size:14px}.macros b{font-size:15px}}
+@media(max-width:520px){header{position:static}.wrap{padding:0 18px}.ticks{grid-template-columns:minmax(0,1fr)}form .grid{grid-template-columns:minmax(0,1fr)}.panel{padding:22px}header .btns button{padding:8px 10px;font-size:14px}.macros b{font-size:15px}}
 </style>
 </head>
 <body>
@@ -488,7 +488,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('.save');if(!b)r
   fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];sv('cucharia-fav',fav);
   const on=fav.includes(n);favCount();toast(on?'Guardada en «Recetas guardadas»':'Quitada de tus recetas guardadas',on&&st.cat!=='fav');
   if(st.cat==='fav')render();else{b.setAttribute('aria-pressed',on);b.textContent=on?'Guardada':'Guardar'}});
-const accSum=()=>{$('accSum').textContent=`${prof?(prof.cook?'Perfil: solo cocinar':'Perfil guardado: '+nf(prof.peso,1)+' kg, '+prof.altura+' cm'):'Aún no has creado tu perfil'} · ${fav.length} recetas guardadas · ${pesos.length} registros de peso`};
+const accSum=()=>{$('accSum').textContent=`${prof?(prof.cook?'Perfil: solo cocinar':'Perfil guardado: '+nf(prof.peso,1)+' kg, '+prof.altura+' cm'):'Aún no has creado tu perfil'} · ${fav.length} ${fav.length===1?"receta guardada":"recetas guardadas"} · ${pesos.length} ${pesos.length===1?"registro":"registros"} de peso`};
 const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,perfil:prof?{p:prof,cat:st.cat}:null,fav,pesos,horario}))));
 let delArm=false;
 $('accB').addEventListener('click',()=>{const c=$('cuenta');c.hidden=!c.hidden;if(!c.hidden){accSum();$('accMsg').textContent='';c.scrollIntoView()}});
