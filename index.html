@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cucharia · Recetas a tu medida</title>
-<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), puede decir qué ingredientes tiene en casa, y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye un buscador «Crea tu receta» donde escribe lo que le apetece, recetas guardadas, avisos de comida en el calendario del móvil, registro de peso y cuenta gratuita con email (o copia con un código). Estilo azul marino y dorado.">
+<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), puede decir qué ingredientes tiene en casa, y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye «Crea tu receta» con los ingredientes que tiene en casa o una receta al azar, recetas guardadas, avisos de comida en el calendario del móvil, registro de peso y cuenta gratuita con email (o copia con un código). Estilo azul marino y dorado.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 300 300%27%3E%3Ccircle cx=%27150%27 cy=%27150%27 r=%27150%27 fill=%27%231E3A64%27/%3E%3Cellipse cx=%27150%27 cy=%27105%27 rx=%2752%27 ry=%2768%27 fill=%27%23F3EDE2%27/%3E%3Crect x=%27138%27 y=%27160%27 width=%2724%27 height=%27120%27 rx=%2712%27 fill=%27%23F3EDE2%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -136,7 +136,7 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
       <li>Gratis: sin pagos, sin suscripciones, sin anuncios</li>
       <li>Úsala sin registrarte, o crea tu cuenta gratis y tenlo todo en cualquier móvil</li>
       <li><span id="nRec">46</span> recetas: gym, casa, Navidad, desayunos y snacks</li>
-      <li>Crea tu receta: escribe lo que te apetece o pide una receta al azar</li>
+      <li>Crea tu receta con lo que tienes en casa, o pide una al azar</li>
       <li>Avisos en tu móvil a la hora de cada comida</li>
       <li>¿No entrenas? Elige «solo quiero cocinar» y listo</li>
     </ul>
@@ -180,13 +180,13 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
   <div class="sum" id="sum"></div>
   <div id="notes"></div>
   <form class="box" id="sf" role="search" style="margin-top:6px">
-    <label for="q" style="font:700 22px Poppins,sans-serif;margin-bottom:8px">Crea tu receta</label>
-    <div class="row"><div style="flex:1 1 260px"><input id="q" type="search" autocomplete="off" placeholder="Escribe lo que te apetece"></div>
-    <div style="flex:0 0 auto;display:flex;gap:8px"><button type="submit">Crear</button><button type="button" class="ghost" id="rnd">Receta al azar</button></div></div>
-    <label for="have" style="font-size:15px;margin:16px 0 6px">¿Qué tienes en casa? (opcional) Escribe tus ingredientes separados por comas o tócalos abajo</label>
+    <h3 style="font-size:22px">Crea tu receta</h3>
+    <input id="q" type="hidden" value="">
+    <label for="have" style="font-size:15px;margin:8px 0 6px">¿Qué tienes en casa? Escribe tus ingredientes separados por comas o tócalos abajo</label>
     <input id="have" type="text" autocomplete="off" placeholder="Ej.: huevos, arroz, atún, tomate">
     <div class="chips" id="hEx" style="margin-top:10px"></div>
     <p class="fine" style="margin:6px 0 0">Damos por hecho que tienes sal, aceite, ajo y especias.</p>
+    <div class="btnrow"><button type="submit">Crear mi receta</button><button type="button" class="ghost" id="rnd">Receta al azar</button></div>
     <p id="qInfo" class="fine" style="margin:8px 0 0" hidden></p>
   </form>
   <div class="bar">
@@ -452,7 +452,7 @@ $('hEx').innerHTML=HV.map(x=>`<button type="button" class="ghost save" data-h="$
 $('hEx').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;let L=$('have').value.split(',').map(x=>x.trim()).filter(Boolean);
   L=L.includes(b.dataset.h)?L.filter(x=>x!==b.dataset.h):[...L,b.dataset.h];$('have').value=L.join(', ');syncH();render()});
 $('have').addEventListener('change',()=>{syncH();render()});
-$('sf').addEventListener('submit',e=>{e.preventDefault();st.rand='';st.q=$('q').value.trim();render()});
+$('sf').addEventListener('submit',e=>{e.preventDefault();st.rand='';st.q='';render();if(!haveList().length){$('qInfo').hidden=false;$('qInfo').textContent='Escribe o toca al menos un ingrediente que tengas en casa.';$('have').focus()}});
 const azar=()=>{const pool=R.filter(r=>st.cat==='todas'||st.cat==='fav'||r.t.includes(st.cat)).filter(r=>r.n!==st.rand);st.rand=pool[Math.floor(Math.random()*pool.length)].n;render();$('qInfo').scrollIntoView({block:'center'})};
 $('rnd').addEventListener('click',azar);
 $('qInfo').addEventListener('click',e=>{if(e.target.id==='rndB')azar();if(e.target.id==='qClr'){st.rand='';st.q='';$('q').value='';$('have').value='';syncH();render()}});

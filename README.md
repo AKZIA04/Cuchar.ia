@@ -7,7 +7,7 @@ Recetas ajustadas a tu cuerpo y a tu objetivo. Página estática (un solo `index
 - Quien no entrena elige «No entreno: solo quiero cocinar» y ve las recetas con la ración normal, sin dar datos.
 - Quien entrena introduce su edad, sexo, peso, altura, actividad y objetivo (perder grasa, mantenerse o ganar músculo). La página estima sus calorías y su proteína diarias (fórmula de Mifflin-St Jeor) y ajusta los gramos de cada receta a su ración.
 - Categorías: gym, cocina en casa, Navidad, rápidas, desayunos, snacks y postres, vegetarianas y «Mis guardadas».
-- «Crea tu receta»: buscador en lenguaje natural («algo dulce y rápido para la peli»). Funciona con reglas en el propio navegador, sin IA de pago ni servidor.
+- «Crea tu receta»: con los ingredientes que la persona tiene en casa, o una receta al azar.
 - «Mi cuenta»: recetas guardadas, registro de peso, cuenta con email (si Firebase está configurado) y un código de respaldo para recuperarlo todo en otro dispositivo.
 - «Mis horarios de comida»: la persona pone sus horas y descarga un archivo de calendario (.ics) con avisos diarios (a la hora y, opcionalmente, 30 min antes). El calendario del móvil avisa aunque no abra la web; no necesita servidor.
 - «¿Qué tienes en casa?»: la persona escribe o toca sus ingredientes y ve las recetas que puede hacer, con lo que le falta.
