@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cucharia · Recetas a tu medida</title>
-<meta name="claude:search" content="Web de recetas personalizadas: quien no entrena puede ver las recetas sin dar datos; quien entrena introduce edad, sexo, peso, altura, actividad y objetivo (perder grasa, mantener o ganar músculo), y elige una categoría como gym, cocina en casa, Navidad, rápidas, desayunos o vegetarianas. La página calcula una estimación de calorías y proteína diarias y ajusta la ración y los gramos de cada receta. Diseño azul marino y dorado, parecido a una calculadora de macros con recetario.">
+<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye un buscador «Crea tu receta» donde escribe lo que le apetece, recetas guardadas, registro de peso y copia de su cuenta con un código. Estilo azul marino y dorado.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 300 300%27%3E%3Ccircle cx=%27150%27 cy=%27150%27 r=%27150%27 fill=%27%231E3A64%27/%3E%3Cellipse cx=%27150%27 cy=%27105%27 rx=%2752%27 ry=%2768%27 fill=%27%23F3EDE2%27/%3E%3Crect x=%27138%27 y=%27160%27 width=%2724%27 height=%27120%27 rx=%2712%27 fill=%27%23F3EDE2%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -21,7 +21,21 @@ header{background:var(--navy);color:#F3EDE2}
 header .wrap{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
 header .brand{display:flex;align-items:center;gap:10px;font:700 24px Poppins,sans-serif}
 header .brand b{color:var(--gold)}
-header button{margin-left:auto}
+header .btns{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.ticks{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.ticks li{padding-left:28px;position:relative;color:#F3EDE2;font-weight:600}
+.ticks li::before{content:"";position:absolute;left:4px;top:.45em;width:12px;height:7px;border-left:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:rotate(-45deg)}
+.free{display:inline-block;background:var(--gold);color:var(--navy);font-weight:800;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.save{padding:8px 14px;font-size:14px;align-self:flex-start}
+.save[aria-pressed=true]{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>div{flex:1 1 140px}
+.log{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.log li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:6px 0}
+textarea{width:100%;font:14px/1.4 ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:90px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+button.danger{background:#B3261E;color:#fff}
 .hero{background:linear-gradient(var(--navy) 0 55%,var(--bg) 55%);padding-bottom:28px}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
 .intro{color:#F3EDE2;padding-top:24px}
@@ -73,14 +87,38 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
 <body>
 <header><div class="wrap">
   <div class="brand"><svg width="38" height="38" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="150" fill="#1E3A64"/><ellipse cx="150" cy="105" rx="52" ry="68" fill="#F3EDE2"/><rect x="138" y="160" width="24" height="120" rx="12" fill="#F3EDE2"/><path d="M240 25 Q240 65 280 65 Q240 65 240 105 Q240 65 200 65 Q240 65 240 25 Z" fill="#D4AF5A"/></svg><span>Cuchar<b>ia</b></span></div>
-  <button class="ghost" id="edit" type="button" hidden>Cambiar mis datos</button>
+  <div class="btns"><button class="ghost" id="edit" type="button" hidden>Cambiar mis datos</button><button class="ghost" id="accB" type="button">Mi cuenta</button></div>
 </div></header>
+
+<section id="cuenta" hidden><div class="wrap">
+  <div class="box">
+    <h2 style="font-size:28px;margin-bottom:8px">Mi cuenta</h2>
+    <p style="margin:0 0 6px">Tu cuenta es gratis y no necesita email ni contraseña. Se guarda en este móvil u ordenador: tu perfil, tus recetas guardadas y tu registro de peso.</p>
+    <p id="accSum" style="font-weight:700;margin:0 0 10px"></p>
+    <h3 style="font-size:18px;margin-top:14px">Que no se pierda nada</h3>
+    <p class="fine" style="margin-top:4px">Copia tu código de respaldo y guárdalo (en tus notas o en un correo a ti mismo). Si cambias de móvil o borras el navegador, pégalo aquí y lo recuperas todo.</p>
+    <div class="btnrow"><button type="button" id="bkB">Ver mi código de respaldo</button><button type="button" class="ghost" id="bkC" hidden>Copiar código</button></div>
+    <textarea id="bkOut" readonly hidden aria-label="Tu código de respaldo"></textarea>
+    <label for="bkIn" style="margin-top:14px">Recuperar con un código</label>
+    <textarea id="bkIn" placeholder="Pega aquí tu código de respaldo"></textarea>
+    <div class="btnrow"><button type="button" id="bkR">Recuperar mis datos</button><button type="button" class="danger" id="delB">Borrar todos mis datos</button></div>
+    <p class="err" id="accMsg" role="status" style="color:inherit"></p>
+    <div class="btnrow"><button type="button" class="ghost" id="accX">Cerrar</button></div>
+  </div>
+</div></section>
 
 <section class="hero" id="start"><div class="wrap">
   <div class="intro">
-    <h1>Recetas ajustadas a tu cuerpo y a tu objetivo</h1>
-    <p>Dinos tu edad, peso, altura y lo que quieres conseguir. Calculamos una estimación de tus calorías y proteína diarias y adaptamos los gramos de cada receta a tu ración.</p>
-    <p>Elige si buscas comida para el gym, cocina de casa, recetas de Navidad y más.</p>
+    <span class="free">100 % gratis</span>
+    <h1>Qué cocinar hoy y cuántos gramos poner en tu plato</h1>
+    <p>Pon tu edad, peso, altura y objetivo. En 30 segundos tienes tus recetas con los gramos exactos para ti: para perder grasa, mantenerte o ganar músculo.</p>
+    <ul class="ticks">
+      <li>Gratis: sin pagos, sin suscripciones, sin anuncios</li>
+      <li>Sin email ni contraseña: tu cuenta se guarda en tu móvil</li>
+      <li><span id="nRec">46</span> recetas: gym, casa, Navidad, desayunos y snacks</li>
+      <li>Crea tu receta: escribe lo que piensas («algo dulce y rápido para la peli») y te damos ideas</li>
+      <li>¿No entrenas? Elige «solo quiero cocinar» y listo</li>
+    </ul>
   </div>
   <div class="panel">
     <form id="f" novalidate>
@@ -99,9 +137,6 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
         <div><label for="peso">Peso (kg)</label><input id="peso" name="peso" type="number" inputmode="decimal" min="35" max="250" step="0.1" placeholder="Ej. 75"></div>
         <div><label for="altura">Altura (cm)</label><input id="altura" name="altura" type="number" inputmode="numeric" min="130" max="230" placeholder="Ej. 178"></div>
       </div>
-
-          <option value="1.375">Entreno 1–3 días por semana</option>
-          <option value="1.55" selected>Entreno 3–5 días por semana</option>
       <fieldset><legend>¿Qué quieres conseguir?</legend>
         <div class="chips">
           <input type="radio" name="obj" id="o1" value="perder"><label for="o1">Perder grasa</label>
@@ -111,7 +146,7 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
       </div>
       <fieldset><legend>¿Qué tipo de recetas quieres?</legend>
         <div class="chips" id="catF"></div></fieldset>
-      <button class="go" type="submit">Ver mis recetas</button>
+      <button class="go" type="submit">Ver mis recetas gratis</button>
       <p class="err" id="err" role="alert"></p>
       <p class="fine" id="cookNote" hidden>Sin datos ni cálculos: verás las recetas con su ración normal.</p>
       <p class="fine">Tus datos se quedan en este navegador; no se envían a ningún sitio.</p>
@@ -123,10 +158,28 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
   <h2 id="resT" style="font-size:clamp(26px,4vw,38px)">Tu plan</h2>
   <div class="sum" id="sum"></div>
   <div id="notes"></div>
+  <form class="box" id="sf" role="search" style="margin-top:6px">
+    <h3 style="font-size:22px">Crea tu receta</h3>
+    <label for="q" style="font-size:15px;font-weight:600;margin:6px 0 8px">Pon lo que piensas: qué te apetece, con quién estás, cuánto tiempo tienes… y te proponemos las recetas que mejor encajan.</label>
+    <div class="row"><div style="flex:1 1 260px"><input id="q" type="search" autocomplete="off" placeholder="Ej.: estoy solo, voy a ver una peli y quiero algo dulce y rápido"></div>
+    <div style="flex:0 0 auto"><button type="submit">Crear mi receta</button></div></div>
+    <div class="chips" id="qEx" style="margin-top:10px"></div>
+    <p id="qInfo" class="fine" style="margin:8px 0 0" hidden></p>
+  </form>
   <div class="bar">
     <div class="chips" id="catR" role="group" aria-label="Tipo de receta"></div>
     <div id="mealsW"><label for="meals">Comidas al día</label><select id="meals"><option>3</option><option selected>4</option><option>5</option></select></div>
     <div><label for="rac">Cocinar para (personas)</label><input id="rac" type="number" min="1" max="10" value="1" style="width:110px"></div>
+  </div>
+  <div class="box" id="prog">
+    <h3 style="font-size:20px">Mi registro de peso</h3>
+    <p class="fine" style="margin-top:4px">Anota tu peso cuando quieras: tu plan se recalcula con el último dato.</p>
+    <form class="row" id="pf" novalidate>
+      <div><label for="pKg">Peso de hoy (kg)</label><input id="pKg" type="number" inputmode="decimal" step="0.1" min="35" max="250"></div>
+      <div style="flex:0 0 auto"><button type="submit">Anotar</button></div>
+    </form>
+    <p class="err" id="pErr" role="alert"></p>
+    <ul class="log" id="plog"></ul>
   </div>
   <div class="cards" id="list"></div>
   <p class="fine">Recetas aún sin probar en cocina: son propuestas. Los valores nutricionales son aproximados, calculados con tablas de composición estándar, y varían según la marca y el producto.</p>
@@ -139,40 +192,68 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
 
 <script>
 {
-const CATS=[['todas','Todas'],['gym','Para el gym'],['casa','Cocina en casa'],['navidad','Navidad'],['rapidas','Rápidas (≤20 min)'],['desayuno','Desayunos'],['veg','Vegetarianas']];
+const CATS=[['todas','Todas'],['gym','Para el gym'],['casa','Cocina en casa'],['navidad','Navidad'],['rapidas','Rápidas (≤20 min)'],['desayuno','Desayunos'],['snack','Snacks y postres'],['veg','Vegetarianas']];
 // P,C,F por ración base (g). Ingredientes por 1 ración: [cantidad, unidad, nombre]
 const R=[
 {n:'Bowl de pollo, arroz y brócoli',t:['gym','casa'],min:25,P:43,C:63,F:14,ing:[[150,'g','pechuga de pollo'],[70,'g','arroz basmati (en crudo)'],[150,'g','brócoli'],[10,'ml','AOVE'],[10,'ml','salsa de soja'],[0,'','sal, pimienta y pimentón']],pa:['Cuece el arroz según el paquete.','Corta el pollo en dados, sazónalo y hazlo a la plancha hasta que no quede rosado (74 °C en el centro).','Cuece el brócoli al vapor 5–6 min.','Monta el bowl y aliña con la soja y el aceite.']},
 {n:'Tortilla de claras con avena y plátano',t:['gym','desayuno','rapidas','veg'],min:10,P:30,C:53,F:4,ing:[[200,'ml','claras de huevo'],[50,'g','copos de avena'],[100,'g','plátano'],[0,'','canela']],pa:['Mezcla las claras con la avena y la canela.','Cuaja a fuego medio en una sartén antiadherente, 2–3 min por lado.','Sirve con el plátano en rodajas.']},
 {n:'Skyr con frutos rojos y nueces',t:['gym','desayuno','rapidas','veg'],min:5,P:30,C:29,F:10,ing:[[250,'g','skyr natural'],[100,'g','frutos rojos'],[15,'g','nueces'],[10,'g','miel']],pa:['Pon el skyr en un bol.','Añade los frutos rojos, las nueces troceadas y la miel.']},
 {n:'Salmón con patata asada y judías verdes',t:['gym','casa'],min:35,P:38,C:50,F:25,ing:[[150,'g','lomo de salmón'],[250,'g','patata'],[150,'g','judías verdes'],[5,'ml','AOVE'],[0,'','limón, sal y eneldo']],pa:['Asa la patata en gajos con el aceite a 200 °C durante 25 min.','Añade el salmón a la bandeja los últimos 12 min (63 °C en el centro).','Cuece las judías 6–8 min y sirve con limón.']},
-{n:'Pasta con atún, tomate y espinacas',t:['gym','casa','rapidas'],min:20,P:44,C:73,F:12,ing:[[90,'g','pasta (en crudo)'],[120,'g','atún al natural escurrido'],[150,'g','tomate triturado'],[60,'g','espinacas frescas'],[10,'ml','AOVE'],[1,'ud','diente de ajo']],pa:['Cuece la pasta.','Sofríe el ajo, añade el tomate y cocina 8 min.','Añade las espinacas y el atún, y luego la pasta escurrida.']},
+{n:'Pasta con atún, tomate y espinacas',t:['gym','casa','rapidas'],min:20,P:44,C:73,F:12,ing:[[90,'g','pasta (en crudo)'],[120,'g','atún al natural escurrido'],[150,'g','tomate triturado'],[60,'g','espinacas frescas'],[10,'ml','AOVE'],[1,'ud','diente de ajo|dientes de ajo']],pa:['Cuece la pasta.','Sofríe el ajo, añade el tomate y cocina 8 min.','Añade las espinacas y el atún, y luego la pasta escurrida.']},
 {n:'Batido post-entreno de plátano y cacahuete',t:['gym','rapidas','veg','desayuno'],min:5,P:36,C:68,F:17,ing:[[300,'ml','leche semidesnatada'],[150,'g','skyr natural'],[120,'g','plátano'],[20,'g','crema de cacahuete'],[30,'g','copos de avena']],pa:['Tritura todo hasta que quede liso.','Si lo quieres frío, usa el plátano congelado.']},
 {n:'Ternera salteada con quinoa y pimiento',t:['gym','casa'],min:25,P:43,C:56,F:20,ing:[[150,'g','ternera magra en tiras'],[70,'g','quinoa (en crudo)'],[150,'g','pimiento'],[50,'g','cebolla'],[10,'ml','AOVE'],[10,'ml','salsa de soja']],pa:['Lava la quinoa y cuécela 15 min en el doble de agua.','Saltea a fuego fuerte la ternera 2–3 min y resérvala.','Saltea el pimiento y la cebolla, vuelve a añadir la carne y la soja, y sirve sobre la quinoa.']},
 {n:'Lentejas con pollo',t:['gym','casa'],min:25,P:46,C:53,F:13,ing:[[250,'g','lentejas cocidas'],[100,'g','pechuga de pollo'],[60,'g','zanahoria'],[60,'g','tomate'],[10,'ml','AOVE'],[0,'','pimentón, comino y sal']],pa:['Sofríe la zanahoria y el tomate picados.','Añade el pollo en dados y cocínalo bien (74 °C).','Incorpora las lentejas escurridas y las especias, con un poco de agua, y cocina 10 min.']},
-{n:'Tortitas proteicas de requesón',t:['gym','desayuno','rapidas','veg'],min:15,P:30,C:37,F:15,ing:[[150,'g','requesón'],[1,'ud','huevo'],[40,'g','avena molida'],[80,'g','frutos rojos']],pa:['Bate el requesón, el huevo y la avena.','Haz tortitas pequeñas en una sartén antiadherente, 2 min por lado.','Sirve con los frutos rojos.']},
+{n:'Tortitas proteicas de requesón',t:['gym','desayuno','rapidas','veg'],min:15,P:30,C:37,F:15,ing:[[150,'g','requesón'],[1,'ud','huevo|huevos'],[40,'g','avena molida'],[80,'g','frutos rojos']],pa:['Bate el requesón, el huevo y la avena.','Haz tortitas pequeñas en una sartén antiadherente, 2 min por lado.','Sirve con los frutos rojos.']},
 {n:'Bowl de tofu, arroz integral y edamame',t:['gym','veg'],min:30,P:39,C:62,F:22,ing:[[150,'g','tofu firme'],[70,'g','arroz integral (en crudo)'],[80,'g','edamame pelado'],[10,'ml','salsa de soja'],[5,'g','sésamo']],pa:['Cuece el arroz integral (unos 25 min).','Seca el tofu, córtalo en dados y dóralo en la sartén.','Cuece el edamame 4 min y monta el bowl con la soja y el sésamo.']},
 {n:'Lentejas estofadas con verduras',t:['casa','veg'],min:50,P:20,C:50,F:8,ing:[[75,'g','lentejas pardinas (en crudo)'],[40,'g','cebolla'],[40,'g','zanahoria'],[25,'g','pimiento verde'],[50,'g','tomate rallado'],[7,'ml','AOVE'],[0,'','ajo, pimentón y laurel']],pa:['Sofríe la verdura picada 8 min.','Añade el tomate; fuera del fuego, el pimentón.','Incorpora las lentejas, el laurel y agua que las cubra de sobra; cuece 35–40 min.']},
 {n:'Pollo al horno con patatas y limón',t:['casa','gym'],min:50,P:41,C:48,F:18,ing:[[180,'g','contramuslo de pollo sin piel'],[250,'g','patata'],[60,'g','cebolla'],[10,'ml','AOVE'],[0,'','limón, ajo, romero y sal']],pa:['Corta las patatas y la cebolla, y alíñalas con el aceite.','Pon el pollo encima con limón, ajo y romero.','Hornea a 200 °C unos 40 min, hasta 74 °C en el centro del pollo.']},
 {n:'Pasta cremosa de calabacín y limón',t:['casa','rapidas','veg'],min:20,P:19,C:64,F:18,ing:[[80,'g','pasta (en crudo)'],[200,'g','calabacín'],[20,'g','parmesano'],[10,'ml','AOVE'],[0,'','ralladura de limón y ajo']],pa:['Cuece la pasta y guarda un poco del agua.','Ralla el calabacín y saltéalo con el ajo 5 min.','Mezcla con la pasta, el queso y un chorro de agua de cocción; termina con la ralladura de limón.']},
-{n:'Arroz salteado de aprovechamiento',t:['casa','rapidas','veg'],min:15,P:14,C:52,F:14,ing:[[150,'g','arroz cocido y frío'],[1,'ud','huevo'],[50,'g','zanahoria'],[40,'g','guisantes'],[10,'ml','salsa de soja'],[7,'ml','aceite']],pa:['Saltea la zanahoria y los guisantes a fuego fuerte.','Añade el arroz y luego el huevo revuelto.','Termina con la soja. Arroz guardado en la nevera: consúmelo en 1–2 días.']},
+{n:'Arroz salteado de aprovechamiento',t:['casa','rapidas','veg'],min:15,P:14,C:52,F:14,ing:[[150,'g','arroz cocido y frío'],[1,'ud','huevo|huevos'],[50,'g','zanahoria'],[40,'g','guisantes'],[10,'ml','salsa de soja'],[7,'ml','aceite']],pa:['Saltea la zanahoria y los guisantes a fuego fuerte.','Añade el arroz y luego el huevo revuelto.','Termina con la soja. Arroz guardado en la nevera: consúmelo en 1–2 días.']},
 {n:'Albóndigas al horno en tomate',t:['casa'],min:40,P:25,C:11,F:25,ing:[[125,'g','carne picada mixta'],[15,'g','huevo batido'],[8,'g','pan rallado'],[125,'g','tomate triturado'],[0,'','ajo, perejil y sal']],pa:['Mezcla la carne, el huevo, el pan, el ajo y el perejil, y forma bolas.','Hornea a 200 °C durante 15 min.','Termínalas 10 min en el tomate (71 °C en el centro).']},
 {n:'Crema de calabaza y jengibre',t:['casa','veg'],min:35,P:2,C:14,F:5,fx:'Entrante: acompáñala con una proteína.',ing:[[125,'g','calabaza'],[50,'g','zanahoria'],[25,'g','cebolla'],[175,'ml','caldo de verduras'],[5,'ml','AOVE'],[0,'','jengibre fresco']],pa:['Rehoga la cebolla.','Añade la calabaza, la zanahoria, el jengibre y el caldo; cuece 20 min.','Tritura.']},
-{n:'Mousse de chocolate y aguacate',t:['casa','veg'],min:10,P:4,C:14,F:12,fx:'Postre: ración fija.',ing:[[70,'g','aguacate maduro'],[8,'g','cacao puro'],[12,'g','miel'],[15,'ml','leche']],pa:['Tritura todo hasta que quede muy fino.','Enfría 1 h en la nevera.']},
+{n:'Mousse de chocolate y aguacate',t:['casa','veg','snack'],min:10,P:4,C:14,F:12,fx:'Postre: ración fija.',ing:[[70,'g','aguacate maduro'],[8,'g','cacao puro'],[12,'g','miel'],[15,'ml','leche']],pa:['Tritura todo hasta que quede muy fino.','Enfría 1 h en la nevera.']},
 {n:'Solomillo de cerdo con manzana y mostaza',t:['navidad','gym'],min:35,P:39,C:17,F:14,ing:[[180,'g','solomillo de cerdo'],[100,'g','manzana'],[40,'g','cebolla'],[10,'g','mostaza'],[50,'ml','caldo'],[7,'ml','AOVE']],pa:['Marca el solomillo entero en la sartén.','Termínalo en el horno a 200 °C unos 12–15 min (63 °C y 3 min de reposo).','Pocha la cebolla y la manzana, y añade el caldo y la mostaza para la salsa.']},
 {n:'Pechuga de pavo rellena de orejones y nueces',t:['navidad','gym'],min:50,P:44,C:16,F:15,ing:[[180,'g','pechuga de pavo abierta en libro'],[20,'g','orejones'],[10,'g','nueces'],[30,'g','cebolla'],[7,'ml','AOVE'],[60,'ml','caldo']],pa:['Pica los orejones, las nueces y la cebolla pochada.','Rellena el pavo, enróllalo y átalo.','Hornea a 190 °C unos 30–35 min, mojando con el caldo, hasta 74 °C en el centro.']},
-{n:'Langostinos al ajillo',t:['navidad','rapidas'],min:10,P:27,C:1,F:16,ing:[[150,'g','langostinos pelados'],[15,'ml','AOVE'],[2,'ud','dientes de ajo'],[0,'','guindilla y perejil']],pa:['Dora el ajo laminado y la guindilla en el aceite.','Añade los langostinos 2–3 min, hasta que cambien de color.','Termina con perejil.']},
+{n:'Langostinos al ajillo',t:['navidad','rapidas'],min:10,P:27,C:1,F:16,ing:[[150,'g','langostinos pelados'],[15,'ml','AOVE'],[2,'ud','diente de ajo|dientes de ajo'],[0,'','guindilla y perejil']],pa:['Dora el ajo laminado y la guindilla en el aceite.','Añade los langostinos 2–3 min, hasta que cambien de color.','Termina con perejil.']},
 {n:'Merluza en salsa verde con almejas',t:['navidad'],min:25,P:37,C:5,F:13,ing:[[180,'g','merluza'],[80,'g','almejas (purgadas)'],[5,'g','harina'],[30,'ml','vino blanco'],[100,'ml','caldo de pescado'],[10,'ml','AOVE'],[0,'','ajo y perejil']],pa:['Dora el ajo, añade la harina y luego el vino y el caldo.','Añade la merluza y las almejas, y mueve la cazuela 6–8 min.','Retira las almejas que no se abran y termina con perejil.']},
 {n:'Ensalada de rúcula, granada y queso de cabra',t:['navidad','veg','rapidas'],min:10,P:11,C:13,F:27,fx:'Entrante: ración fija.',ing:[[40,'g','rúcula'],[60,'g','granos de granada'],[40,'g','queso de cabra'],[10,'g','nueces'],[10,'ml','AOVE'],[5,'ml','vinagre balsámico']],pa:['Monta la rúcula con la granada y el queso.','Añade las nueces y aliña al momento.']},
-{n:'Turrón casero de chocolate y almendra',t:['navidad','veg'],min:20,P:4,C:9,F:16,fx:'Dulce navideño: ración fija.',ing:[[25,'g','chocolate negro 70 %'],[10,'g','almendra tostada']],pa:['Funde el chocolate al baño maría o a golpes cortos de microondas.','Mezcla con la almendra, vierte en un molde forrado y enfría 2 h.','Corta en porciones (una ración ≈ 35 g).']}
+{n:'Turrón casero de chocolate y almendra',t:['navidad','veg','snack'],min:20,P:4,C:9,F:16,fx:'Dulce navideño: ración fija.',ing:[[25,'g','chocolate negro 70 %'],[10,'g','almendra tostada']],pa:['Funde el chocolate al baño maría o a golpes cortos de microondas.','Mezcla con la almendra, vierte en un molde forrado y enfría 2 h.','Corta en porciones (una ración ≈ 35 g).']},
+{n:'Avena horneada de manzana y canela',t:['desayuno','casa','veg'],min:35,P:14,C:53,F:8,ing:[[50,'g','copos de avena'],[125,'ml','leche'],[0.5,'ud','huevo|huevos'],[80,'g','manzana'],[7,'g','miel'],[0,'','canela y una pizca de levadura química']],pa:['Precalienta el horno a 180 °C.','Mezcla la avena, la canela y la levadura; añade la leche, el huevo batido y la miel.','Incorpora la manzana en dados, vierte en una fuente engrasada y hornea 25 min.']},
+{n:'Tortitas de plátano y avena',t:['desayuno','rapidas','veg'],min:15,P:10,C:26,F:9,ing:[[60,'g','plátano muy maduro'],[1,'ud','huevo|huevos'],[20,'g','avena molida'],[2,'ml','aceite'],[0,'','canela']],pa:['Aplasta el plátano y mézclalo con el huevo, la avena y la canela.','Haz tortitas en una sartén antiadherente a fuego medio.','Dales la vuelta cuando salgan burbujas (unos 2 min) y cocina 1–2 min más.']},
+{n:'Tostada de hummus de remolacha con huevo',t:['desayuno','rapidas','veg'],min:15,P:18,C:35,F:16,ing:[[50,'g','pan integral'],[60,'g','garbanzos cocidos'],[30,'g','remolacha cocida'],[5,'g','tahini'],[5,'ml','AOVE'],[1,'ud','huevo|huevos'],[0,'','limón y sal']],pa:['Tritura los garbanzos, la remolacha, el tahini, el aceite, el limón y la sal.','Cuece el huevo 7 min y enfríalo.','Tuesta el pan, unta el hummus y pon el huevo en láminas.']},
+{n:'Huevos en salsa de pimiento y tomate',t:['desayuno','casa','veg'],min:25,P:17,C:16,F:17,ing:[[2,'ud','huevo|huevos'],[50,'g','cebolla'],[75,'g','pimiento rojo'],[200,'g','tomate triturado'],[7,'ml','AOVE'],[0,'','comino, pimentón, perejil y sal']],pa:['Sofríe la cebolla y el pimiento 8 min.','Añade las especias y el tomate, y cocina 10 min.','Haz huecos, casca los huevos, tapa y cocina 5–7 min hasta que cuaje la clara.']},
+{n:'Wrap de pollo con salsa de yogur y pepino',t:['gym','casa','rapidas'],min:20,P:36,C:34,F:9,ing:[[125,'g','pechuga de pollo'],[1,'ud','tortilla de trigo|tortillas de trigo'],[60,'g','yogur natural'],[50,'g','pepino'],[0,'','lechuga, ajo, menta y pimentón']],pa:['Haz el pollo en tiras a la plancha hasta 74 °C en el centro.','Mezcla el yogur con el pepino rallado y escurrido, el ajo y la menta.','Rellena la tortilla con la lechuga, el pollo y la salsa, y enróllala.']},
+{n:'Salteado de garbanzos con espinacas y pimentón',t:['casa','rapidas','veg'],min:15,P:16,C:37,F:15,ing:[[200,'g','garbanzos cocidos'],[75,'g','espinacas'],[10,'ml','AOVE'],[1,'ud','diente de ajo|dientes de ajo'],[0,'','pimentón, comino y vinagre de Jerez']],pa:['Dora el ajo laminado en el aceite.','Fuera del fuego, añade las especias y enseguida los garbanzos.','Saltea 5 min, añade las espinacas y termina con un chorrito de vinagre.']},
+{n:'Ñoquis en sartén con tomate y mozzarella',t:['casa','rapidas','veg'],min:15,P:16,C:69,F:17,ing:[[200,'g','ñoquis frescos'],[125,'g','tomates cherry'],[50,'g','mozzarella'],[7,'ml','AOVE'],[0,'','ajo y albahaca']],pa:['Dora los ñoquis en la sartén 5–6 min (si el envase indica hervirlos, hazle caso).','Añade el ajo y los cherry partidos, y cocina 5 min.','Reparte la mozzarella, tapa 2 min y termina con albahaca.']},
+{n:'Salmón en papillote con verduras',t:['gym','casa'],min:25,P:31,C:8,F:25,ing:[[150,'g','lomo de salmón'],[100,'g','calabacín'],[60,'g','zanahoria'],[5,'ml','AOVE'],[0,'','limón, eneldo y sal']],pa:['Horno a 200 °C.','Pon las verduras en tiras sobre papel de horno y el salmón encima con limón, eneldo y aceite.','Cierra el paquete y hornea 12–15 min (63 °C en el centro).']},
+{n:'Tortilla de calabacín al horno',t:['casa','veg'],min:30,P:15,C:4,F:16,ing:[[1.5,'ud','huevo|huevos'],[75,'g','calabacín'],[25,'g','cebolla'],[12,'g','queso rallado'],[5,'ml','AOVE']],pa:['Horno a 180 °C.','Saltea la cebolla y el calabacín 8 min.','Bate los huevos con el queso, mezcla con la verdura y hornea en un molde unos 20 min.']},
+{n:'Ensalada templada de lentejas, boniato y feta',t:['casa','veg','gym'],min:35,P:27,C:65,F:26,ing:[[200,'g','lentejas cocidas'],[150,'g','boniato'],[50,'g','queso feta'],[20,'g','rúcula'],[15,'ml','AOVE'],[0,'','vinagre, mostaza y sal']],pa:['Asa el boniato en dados a 200 °C durante 25 min.','Haz una vinagreta con el aceite, el vinagre y la mostaza.','Mezcla todo templado con la rúcula y el feta.']},
+{n:'Tacos de lechuga con pavo especiado',t:['gym','rapidas'],min:20,P:31,C:7,F:18,ing:[[150,'g','carne picada de pavo'],[50,'g','cebolla'],[50,'g','tomate'],[30,'g','yogur natural'],[5,'ml','aceite'],[0,'','hojas de lechuga romana, comino y pimentón']],pa:['Sofríe la cebolla.','Añade el pavo y las especias, y cocina hasta que no quede rosado (74 °C).','Sirve en hojas de lechuga con el tomate y el yogur.']},
+{n:'Pollo al curry suave con garbanzos',t:['gym','casa'],min:35,P:33,C:24,F:30,ing:[[125,'g','contramuslo de pollo sin hueso'],[100,'g','garbanzos cocidos'],[100,'ml','leche de coco'],[40,'g','cebolla'],[25,'g','espinacas'],[3,'ml','aceite'],[0,'','curry en polvo y ajo']],pa:['Dora el pollo troceado y resérvalo.','Sofríe la cebolla y el ajo, y añade el curry 30 s.','Añade la leche de coco, el pollo y los garbanzos, cuece 15 min (74 °C) y termina con las espinacas.']},
+{n:'Chili de alubias sin carne',t:['casa','veg'],min:35,P:18,C:48,F:8,ing:[[200,'g','alubias rojas cocidas'],[35,'g','maíz dulce'],[50,'g','cebolla'],[50,'g','pimiento rojo'],[100,'g','tomate triturado'],[7,'ml','AOVE'],[0,'','comino, pimentón ahumado y guindilla']],pa:['Sofríe la cebolla y el pimiento 8 min.','Añade las especias 30 s y luego el tomate.','Incorpora las alubias y el maíz, y cuece 20 min.']},
+{n:'Bandeja de verduras asadas con quinoa',t:['casa','veg'],min:40,P:11,C:56,F:13,ing:[[50,'g','quinoa (en crudo)'],[100,'g','brócoli'],[80,'g','boniato'],[50,'g','pimiento'],[30,'g','cebolla morada'],[10,'ml','AOVE'],[0,'','comino y sal']],pa:['Asa las verduras troceadas con el aceite y el comino a 200 °C durante 25–30 min.','Lava la quinoa y cuécela 15 min en el doble de agua.','Combina en táperes; añade huevo, legumbre o pollo para más proteína.']},
+{n:'Garbanzos crujientes especiados',t:['snack','veg'],min:40,P:7,C:18,F:7,fx:'Snack: ración fija.',ing:[[100,'g','garbanzos cocidos'],[4,'ml','AOVE'],[0,'','pimentón, ajo en polvo y sal']],pa:['Enjuaga los garbanzos y sécalos muy bien.','Hornea a 200 °C durante 20 min.','Mézclalos con el aceite y las especias, y hornea 10–15 min más.']},
+{n:'Barritas de avena sin horno',t:['snack','veg','gym'],min:15,P:6,C:24,F:7,fx:'Snack: 1 barrita.',ing:[[19,'g','copos de avena'],[12,'g','crema de cacahuete'],[8,'g','miel'],[5,'g','pasas o chocolate troceado']],pa:['Templa la crema de cacahuete con la miel 30 s en el microondas.','Mezcla con la avena y las pasas.','Presiona en un molde forrado, enfría 2 h y corta. (Haz 8 a la vez multiplicando las cantidades.)']},
+{n:'Guacamole con mango',t:['snack','veg','rapidas'],min:10,P:2,C:7,F:11,fx:'Aperitivo: ración fija.',ing:[[75,'g','aguacate'],[30,'g','mango'],[10,'g','cebolla morada'],[0,'','lima, cilantro y sal']],pa:['Machaca el aguacate con la lima y la sal.','Añade el mango en dados, la cebolla picada fina y el cilantro.']},
+{n:'Helado de plátano y cacahuete',t:['snack','veg','rapidas'],min:5,P:5,C:43,F:5,fx:'Postre: ración fija.',ing:[[180,'g','plátano congelado en rodajas'],[8,'g','crema de cacahuete'],[15,'ml','leche']],pa:['Tritura en un procesador potente, rascando las paredes, hasta que quede cremoso.','Sírvelo enseguida o congélalo 30 min.']},
+{n:'Bizcocho de yogur en taza',t:['snack','veg','rapidas'],min:5,P:12,C:48,F:28,fx:'Postre: 1 taza.',ing:[[1,'ud','huevo|huevos'],[45,'g','yogur natural'],[2,'ud','cdas de aceite suave'],[20,'g','azúcar'],[35,'g','harina'],[0,'','½ cdta de levadura química y ralladura de limón']],pa:['Bate el huevo, el yogur, el aceite y el azúcar en una taza grande.','Añade la harina, la levadura y la ralladura.','Microondas 90 s–2 min, comprobando cada 15 s a partir de 90 s.']},
+{n:'Rollitos de pepino con queso crema y salmón',t:['navidad','rapidas','snack'],min:15,P:7,C:3,F:9,fx:'Aperitivo: ración fija.',ing:[[75,'g','pepino'],[25,'g','queso crema'],[25,'g','salmón ahumado'],[0,'','eneldo y pimienta']],pa:['Corta el pepino en láminas largas con un pelador.','Unta el queso, pon el salmón y el eneldo.','Enrolla y sujeta con un palillo.']},
+{n:'Pollo asado con naranja y especias',t:['navidad','gym','casa'],min:60,P:39,C:17,F:16,ing:[[200,'g','contramuslo de pollo sin piel'],[80,'g','naranja'],[50,'g','cebolla'],[5,'g','miel'],[7,'ml','AOVE'],[0,'','canela, clavo, tomillo y sal']],pa:['Horno a 190 °C.','Pon el pollo sobre la cebolla, con el zumo y las rodajas de naranja, la miel, el aceite y las especias.','Hornea 40–45 min, mojando con el jugo, hasta 74 °C en el centro.']},
+{n:'Lombarda con manzana y piñones',t:['navidad','casa','veg'],min:30,P:4,C:20,F:13,fx:'Guarnición: ración fija.',ing:[[200,'g','lombarda'],[60,'g','manzana'],[8,'g','piñones'],[7,'ml','AOVE'],[5,'ml','vinagre'],[0,'','sal']],pa:['Cuece la lombarda en juliana 15–20 min con un chorrito de vinagre y escúrrela.','Saltea la manzana en dados con el aceite y los piñones.','Mezcla con la lombarda 3 min y ajusta la sal.']},
+{n:'Mazapán casero',t:['navidad','veg','snack'],min:30,P:3,C:13,F:8,fx:'Dulce navideño: ración fija (unos 30 g).',ing:[[15,'g','almendra molida'],[12,'g','azúcar glas'],[3,'g','clara de huevo'],[0,'','ralladura de limón']],pa:['Mezcla la almendra, el azúcar y la ralladura.','Añade la clara poco a poco hasta tener una masa moldeable.','Forma figuritas y dóralas en el grill del horno 2–3 min. (Multiplica las cantidades para hacer una bandeja.)']}
 ];
 const $=i=>document.getElementById(i);
 const nf=(v,d=0)=>v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:0});
 const kc=r=>4*r.P+4*r.C+9*r.F;
 let st={cat:'todas'},prof=null;
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(_){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+let fav=ld('cucharia-fav',[]),pesos=ld('cucharia-pesos',[]);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=x=>{const [y,m,d]=x.split('-');return d+'/'+m+'/'+y};
 
-const chips=(name)=>CATS.map(([v,l])=>`<input type="radio" name="${name}" id="${name}-${v}" value="${v}"${v==='todas'?' checked':''}><label for="${name}-${v}">${l}</label>`).join('');
-$('catF').innerHTML=chips('cf');$('catR').innerHTML=chips('cr');
+const chips=(name,extra=[])=>[...CATS,...extra].map(([v,l])=>`<input type="radio" name="${name}" id="${name}-${v}" value="${v}"${v==='todas'?' checked':''}><label for="${name}-${v}">${l}</label>`).join('');
+$('catF').innerHTML=chips('cf');$('catR').innerHTML=chips('cr',[['fav','Mis guardadas']]);$('nRec').textContent=R.length;
 
 function calc(p){
   const bmr=10*p.peso+6.25*p.altura-5*p.edad+(p.sexo==='h'?5:-161);
@@ -205,8 +286,11 @@ function render(){
     ['Gasto estimado',nf(Math.round(c.tdee/10)*10)+' kcal']
   ].map(([a,b])=>`<div><small>${a}</small><strong>${b}</strong></div>`).join('');
   $('notes').innerHTML=c.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('');
-  let L=R.filter(r=>st.cat==='todas'||r.t.includes(st.cat));
-  if(!cook&&prof.obj!=='mantener'&&c.kcal) L=[...L].sort((a,b)=>b.P/kc(b)-a.P/kc(a));
+  $('prog').hidden=cook; drawLog();
+  let L=R.filter(r=>st.cat==='todas'||(st.cat==='fav'?fav.includes(r.n):r.t.includes(st.cat)));
+  const S=st.q?buscar(st.q):null; $('qInfo').hidden=!S;
+  if(S){L=S.list;$('qInfo').innerHTML=(S.got.length?'Entendido: <strong>'+esc(S.got.join(' · '))+'</strong>. ':'')+(S.list.length?S.list.length+' ideas para ti.':'No encontré nada con eso; prueba con otras palabras.')+' <button type="button" class="ghost save" id="qClr" style="margin-left:6px">Quitar búsqueda</button>'}
+  else if(!cook&&prof.obj!=='mantener'&&c.kcal) L=[...L].sort((a,b)=>b.P/kc(b)-a.P/kc(a));
   $('list').innerHTML=L.length?L.map(r=>{
     const k=kc(r); let f=1;
     if(per&&!r.fx) f=Math.min(1.8,Math.max(.6,Math.round(per/k/.05)*.05));
@@ -216,14 +300,15 @@ function render(){
     return `<article class="card">
       <div>${r.t.filter(t=>t!=='rapidas').map(t=>`<span class="tag">${esc(CATS.find(x=>x[0]===t)[1])}</span>`).join('')}</div>
       <h3>${esc(r.n)}</h3>
+      <button type="button" class="ghost save" data-n="${esc(r.n)}" aria-pressed="${fav.includes(r.n)}">${fav.includes(r.n)?'Guardada':'Guardar'}</button>
       <div class="meta">${r.min} min · ${rac>1?rac+' raciones':'1 ración'}</div>
       <div class="macros"><span><b>${nf(Math.round(kk))}</b>kcal</span><span><b>${nf(Math.round(r.P*f))} g</b>proteína</span><span><b>${nf(Math.round(r.C*f))} g</b>hidratos</span><span><b>${nf(Math.round(r.F*f))} g</b>grasas</span></div>
       <p class="fit" style="margin:0">${esc(fit)}</p>
       <p class="meta" style="margin:0">Valores por ración.</p>
       <details><summary>Ingredientes y pasos</summary>
-        <ul>${r.ing.map(([q,u,n])=>`<li>${q?esc(fq(q*m,u)):''}${esc(n)}${q?'':' (al gusto)'}</li>`).join('')}</ul>
+        <ul>${r.ing.map(([q,u,n])=>{const [a,b]=n.split('|'),pl=b&&q&&u==='ud'&&Math.max(.5,Math.round(q*m*2)/2)>1;return `<li>${q?esc(fq(q*m,u)):''}${esc(pl?b:a)}${q?'':' (al gusto)'}</li>`}).join('')}</ul>
         <ol>${r.pa.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
-      </details></article>`}).join(''):'<p>No hay recetas en esta categoría todavía.</p>';
+      </details></article>`}).join(''):(st.cat==='fav'?'<p>Aún no has guardado recetas. Pulsa «Guardar» en las que te gusten y las tendrás aquí.</p>':'<p>No hay recetas en esta categoría todavía.</p>');
 }
 
 function read(){
@@ -250,14 +335,84 @@ $('meals').addEventListener('change',render); $('rac').addEventListener('input',
 $('edit').addEventListener('click',()=>{$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;
   document.querySelector(`input[name=cf][value=${st.cat}]`).checked=true; $('edad').focus();});
 
-addEventListener('claude:export',e=>e.detail.setRows('#list',R.map(r=>({Receta:r.n,Categorías:r.t.join(', '),Minutos:r.min,'kcal ración base':kc(r),'Proteína (g)':r.P,'Hidratos (g)':r.C,'Grasas (g)':r.F,Ingredientes:r.ing.map(x=>(x[0]?x[0]+' '+x[1]+' ':'')+x[2]).join('; '),Pasos:r.pa.join(' ')}))));
+const DULCE=['Skyr con frutos rojos y nueces','Batido post-entreno de plátano y cacahuete','Tortitas proteicas de requesón','Mousse de chocolate y aguacate','Turrón casero de chocolate y almendra','Avena horneada de manzana y canela','Tortitas de plátano y avena','Barritas de avena sin horno','Helado de plátano y cacahuete','Bizcocho de yogur en taza','Mazapán casero','Tortilla de claras con avena y plátano'];
+const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const STOP=new Set('algo para quiero que con sin una unos unas como esta este estoy hoy casa tengo hacer comer cocinar preparar receta recetas poco muy pero porque tambien solo sola tanto bueno buena rico rica'.split(' '));
+const RULES=[
+ ['rápido',/rapid|prisa|poco tiempo|en nada|ya mismo|express|minutos/,r=>r.min<=20],
+ ['dulce',/dulce|postre|chocolate|antojo|goloso/,r=>DULCE.includes(r.n)],
+ ['salado',/salad/,r=>!DULCE.includes(r.n)],
+ ['ligero',/liger|no me pese|no pese|pesad|light|pocas calorias|poca cosa|ligerito/,r=>kc(r)<=450],
+ ['para picar',/peli|serie|picar|picoteo|snack|aperitivo|partido/,r=>r.t.includes('snack')],
+ ['con mucha proteína',/protein|gym|muscul|entreno|entrenar/,r=>r.P>=25],
+ ['vegetariano',/vegetarian|sin carne|vegan|veggie/,r=>r.t.includes('veg')],
+ ['Navidad / fiesta',/navidad|nochebuena|nochevieja|fiesta|invitados|cena especial/,r=>r.t.includes('navidad')],
+ ['desayuno',/desayun|por la manana|merienda/,r=>r.t.includes('desayuno')],
+ ['cena',/cena|cenar|por la noche/,r=>!r.t.includes('desayuno')&&!r.t.includes('snack')],
+ ['para llevar',/taper|tupper|llevar|oficina|trabajo/,r=>r.t.includes('casa')&&!r.fx]
+];
+function buscar(q){
+  const t=norm(q),got=[],tests=[];
+  for(const [l,re,f] of RULES) if(re.test(t)){got.push(l);tests.push(f)}
+  if(/\b(solo|sola|para mi)\b/.test(t)){got.push('para 1 persona');$('rac').value=1}
+  const words=t.split(/[^a-zñ]+/).filter(w=>w.length>=4&&!STOP.has(w));
+  const sc=R.map(r=>{const txt=norm(r.n+' '+r.ing.map(x=>x[2]).join(' '));
+    let s=0,miss=0;for(const f of tests) f(r)?s+=3:miss++;
+    for(const w of words){const st=w.replace(/(es|s)$/,'');if(st.length>=4&&txt.includes(st))s+=4}
+    return {r,s:s-miss*4,miss}});
+  const by=(a,b)=>b.s-a.s;
+  let list=sc.filter(x=>x.s>0&&x.miss===0).sort(by);
+  if(list.length<3) list=[...list,...sc.filter(x=>x.miss===1&&x.s+4>0&&tests.length>1).sort(by)];
+  return {got,list:list.slice(0,8).map(x=>x.r)};
+}
+const EX=['Estoy solo y voy a ver una peli: algo dulce','Cena ligera y rápida','Algo salado para picar','Mucha proteína para después del gym','Cena de Navidad con invitados','Desayuno rápido'];
+$('qEx').innerHTML=EX.map(x=>`<button type="button" class="ghost save" data-q="${esc(x)}">${esc(x)}</button>`).join('');
+$('qEx').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('q').value=b.dataset.q;st.q=b.dataset.q;render()});
+$('sf').addEventListener('submit',e=>{e.preventDefault();st.q=$('q').value.trim();render()});
+$('qInfo').addEventListener('click',e=>{if(e.target.id==='qClr'){st.q='';$('q').value='';render()}});
+$('catR').addEventListener('change',()=>{st.q='';$('q').value=''},true);
 
-try{const s=JSON.parse(localStorage.getItem('cucharia-perfil')||'null');
+function drawLog(){
+  const L=[...pesos].sort((a,b)=>a.f<b.f?1:-1).slice(0,10);
+  $('plog').innerHTML=L.map((e,i)=>{const prev=L[i+1];const d=prev?e.kg-prev.kg:null;
+    return `<li><span>${fdate(e.f)}</span><strong>${nf(e.kg,1)} kg${d!==null&&d!==0?` <small style="color:var(--mut);font-weight:600">(${d>0?'+':''}${nf(d,1)})</small>`:''}</strong></li>`}).join('');
+}
+$('pf').addEventListener('submit',e=>{e.preventDefault();
+  const kg=parseFloat(String($('pKg').value).replace(',','.'));
+  if(!(kg>=35&&kg<=250)){$('pErr').textContent='Escribe un peso entre 35 y 250 kg.';return}
+  $('pErr').textContent='';const f=today();pesos=pesos.filter(x=>x.f!==f);pesos.push({f,kg});sv('cucharia-pesos',pesos);
+  if(prof&&!prof.cook){prof.peso=kg;$('peso').value=kg;sv('cucharia-perfil',{p:prof,cat:st.cat})}
+  $('pKg').value='';render();});
+$('list').addEventListener('click',e=>{const b=e.target.closest('.save');if(!b)return;const n=b.dataset.n;
+  fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];sv('cucharia-fav',fav);
+  if(st.cat==='fav')render();else{const on=fav.includes(n);b.setAttribute('aria-pressed',on);b.textContent=on?'Guardada':'Guardar'}});
+const accSum=()=>{$('accSum').textContent=`${prof?(prof.cook?'Perfil: solo cocinar':'Perfil guardado: '+nf(prof.peso,1)+' kg, '+prof.altura+' cm'):'Aún no has creado tu perfil'} · ${fav.length} recetas guardadas · ${pesos.length} registros de peso`};
+const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,perfil:prof?{p:prof,cat:st.cat}:null,fav,pesos}))));
+let delArm=false;
+$('accB').addEventListener('click',()=>{const c=$('cuenta');c.hidden=!c.hidden;if(!c.hidden){accSum();$('accMsg').textContent='';c.scrollIntoView()}});
+$('accX').addEventListener('click',()=>{$('cuenta').hidden=true});
+$('bkB').addEventListener('click',()=>{$('bkOut').value=pack();$('bkOut').hidden=false;$('bkC').hidden=false;$('bkOut').select()});
+$('bkC').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bkOut').value);$('accMsg').textContent='Código copiado. Guárdalo en un sitio seguro.'}catch(_){$('bkOut').select();$('accMsg').textContent='No se pudo copiar automáticamente: selecciona el código y cópialo a mano.'}});
+$('bkR').addEventListener('click',()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('bkIn').value.trim()))));
+  if(!d||d.v!==1)throw 0; fav=Array.isArray(d.fav)?d.fav.filter(x=>typeof x==='string'):[]; pesos=Array.isArray(d.pesos)?d.pesos.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.f)&&+x.kg>0).map(x=>({f:x.f,kg:+x.kg})):[];
+  sv('cucharia-fav',fav);sv('cucharia-pesos',pesos);
+  if(d.perfil&&d.perfil.p){sv('cucharia-perfil',d.perfil);boot()}
+  $('bkIn').value='';accSum();$('accMsg').textContent='Datos recuperados.';render();
+}catch(_){$('accMsg').textContent='Ese código no es válido. Revisa que lo hayas pegado entero.'}});
+$('delB').addEventListener('click',()=>{if(!delArm){delArm=true;$('delB').textContent='Pulsa otra vez para borrarlo todo';setTimeout(()=>{delArm=false;$('delB').textContent='Borrar todos mis datos'},5000);return}
+  delArm=false;$('delB').textContent='Borrar todos mis datos';
+  for(const k of ['cucharia-perfil','cucharia-fav','cucharia-pesos'])try{localStorage.removeItem(k)}catch(_){}
+  fav=[];pesos=[];prof=null;st.cat='todas';$('f').reset();tog();$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;accSum();$('accMsg').textContent='Datos borrados de este dispositivo.'});
+
+addEventListener('claude:export',e=>e.detail.setRows('#list',R.map(r=>({Receta:r.n,Categorías:r.t.join(', '),Minutos:r.min,'kcal ración base':kc(r),'Proteína (g)':r.P,'Hidratos (g)':r.C,'Grasas (g)':r.F,Ingredientes:r.ing.map(x=>(x[0]?x[0]+' '+x[1]+' ':'')+x[2].split('|')[0]).join('; '),Pasos:r.pa.join(' ')}))));
+
+function boot(){try{const s=JSON.parse(localStorage.getItem('cucharia-perfil')||'null');
   if(s&&s.p&&(s.p.edad||s.p.cook)){prof=s.p;st.cat=s.cat||'todas';
     for(const k of ['edad','peso','altura','sexo','act']) if(s.p[k]!=null) $(k).value=s.p[k];
     tog();
     const o=document.querySelector(`input[name=obj][value=${s.p.obj}]`); if(o)o.checked=true;
-    show();}}catch(_){}
+    show();}}catch(_){}}
+boot();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

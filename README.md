@@ -1,12 +1,14 @@
 # Cuchar.ia
 
-Recetas ajustadas a tu cuerpo y a tu objetivo. Página estática (un solo `index.html`, sin compilación) servida con GitHub Pages.
+Recetas ajustadas a tu cuerpo y a tu objetivo. Página estática (un solo `index.html`, sin compilación) servida con GitHub Pages. 100 % gratis para quien la usa.
 
 ## Qué hace
 
 - Quien no entrena elige «No entreno: solo quiero cocinar» y ve las recetas con la ración normal, sin dar datos.
 - Quien entrena introduce su edad, sexo, peso, altura, actividad y objetivo (perder grasa, mantenerse o ganar músculo). La página estima sus calorías y su proteína diarias (fórmula de Mifflin-St Jeor) y ajusta los gramos de cada receta a su ración.
-- Categorías: gym, cocina en casa, Navidad, rápidas, desayunos y vegetarianas.
+- Categorías: gym, cocina en casa, Navidad, rápidas, desayunos, snacks y postres, vegetarianas y «Mis guardadas».
+- «Crea tu receta»: buscador en lenguaje natural («algo dulce y rápido para la peli»). Funciona con reglas en el propio navegador, sin IA de pago ni servidor.
+- «Mi cuenta»: recetas guardadas, registro de peso y un código de respaldo para recuperarlo todo en otro dispositivo, sin email ni contraseña.
 - Los datos se guardan solo en el navegador de cada persona (`localStorage`); no se envían a ningún servidor.
 
 ## Avisos
