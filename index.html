@@ -136,7 +136,7 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
       <li>Gratis: sin pagos, sin suscripciones, sin anuncios</li>
       <li>Úsala sin registrarte, o crea tu cuenta gratis y tenlo todo en cualquier móvil</li>
       <li><span id="nRec">46</span> recetas: gym, casa, Navidad, desayunos y snacks</li>
-      <li>Crea tu receta: escribe lo que te apetece y te damos ideas</li>
+      <li>Crea tu receta: escribe lo que te apetece o pide una receta al azar</li>
       <li>Avisos en tu móvil a la hora de cada comida</li>
       <li>¿No entrenas? Elige «solo quiero cocinar» y listo</li>
     </ul>
@@ -182,7 +182,7 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
   <form class="box" id="sf" role="search" style="margin-top:6px">
     <label for="q" style="font:700 22px Poppins,sans-serif;margin-bottom:8px">Crea tu receta</label>
     <div class="row"><div style="flex:1 1 260px"><input id="q" type="search" autocomplete="off" placeholder="Escribe lo que te apetece"></div>
-    <div style="flex:0 0 auto"><button type="submit">Crear</button></div></div>
+    <div style="flex:0 0 auto;display:flex;gap:8px"><button type="submit">Crear</button><button type="button" class="ghost" id="rnd">Receta al azar</button></div></div>
     <label for="have" style="font-size:15px;margin:16px 0 6px">¿Qué tienes en casa? (opcional) Escribe tus ingredientes separados por comas o tócalos abajo</label>
     <input id="have" type="text" autocomplete="off" placeholder="Ej.: huevos, arroz, atún, tomate">
     <div class="chips" id="hEx" style="margin-top:10px"></div>
@@ -321,10 +321,11 @@ function render(){
   $('notes').innerHTML=c.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('');
   const fv=st.cat==='fav'; $('prog').hidden=cook||fv; $('hor').hidden=fv; drawLog(); favCount();
   let L=R.filter(r=>st.cat==='todas'||(st.cat==='fav'?fav.includes(r.n):r.t.includes(st.cat)));
-  const H=haveList(), S=(st.q||H.length)?buscar(st.q||''):null; $('qInfo').hidden=!S;
+  const H=haveList(), S=st.rand?null:(st.q||H.length)?buscar(st.q||''):null; $('qInfo').hidden=!S&&!st.rand;
   if(S&&H.length){const base=st.q?S.list:R; L=base.map(r=>({r,c:cover(r,H)})).filter(x=>x.c.has>0&&x.c.has/x.c.tot>=.5).sort((a,b)=>(b.c.has/b.c.tot-a.c.has/a.c.tot)||(a.c.miss.length-b.c.miss.length)).slice(0,12).map(x=>x.r);
     S.got=[...S.got,'con lo que tienes: '+$('have').value.split(',').map(x=>x.trim()).filter(Boolean).join(', ')]; S.list=L}
-  if(S){L=S.list;$('qInfo').innerHTML=(S.list.length?S.list.length+' ideas para ti.':H.length?'Con esos ingredientes no llegamos a la mitad de ninguna receta: añade alguno más.':'No encontré nada con eso; prueba con otras palabras.')+' <button type="button" class="ghost save" id="qClr" style="margin-left:6px">Quitar búsqueda</button>'}
+  if(st.rand){L=R.filter(r=>r.n===st.rand);$('qInfo').innerHTML='Tu receta al azar. <button type="button" class="ghost save" id="rndB" style="margin-left:6px">Otra</button> <button type="button" class="ghost save" id="qClr">Quitar</button>'}
+  else if(S){L=S.list;$('qInfo').innerHTML=(S.list.length?S.list.length+' ideas para ti.':H.length?'Con esos ingredientes no llegamos a la mitad de ninguna receta: añade alguno más.':'No encontré nada con eso; prueba con otras palabras.')+' <button type="button" class="ghost save" id="qClr" style="margin-left:6px">Quitar búsqueda</button>'}
   else if(!cook&&prof.obj!=='mantener'&&c.kcal) L=[...L].sort((a,b)=>b.P/kc(b)-a.P/kc(a));
   $('list').innerHTML=L.length?L.map(r=>{
     const k=kc(r); let f=1;
@@ -451,9 +452,11 @@ $('hEx').innerHTML=HV.map(x=>`<button type="button" class="ghost save" data-h="$
 $('hEx').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;let L=$('have').value.split(',').map(x=>x.trim()).filter(Boolean);
   L=L.includes(b.dataset.h)?L.filter(x=>x!==b.dataset.h):[...L,b.dataset.h];$('have').value=L.join(', ');syncH();render()});
 $('have').addEventListener('change',()=>{syncH();render()});
-$('sf').addEventListener('submit',e=>{e.preventDefault();st.q=$('q').value.trim();render()});
-$('qInfo').addEventListener('click',e=>{if(e.target.id==='qClr'){st.q='';$('q').value='';$('have').value='';syncH();render()}});
-$('catR').addEventListener('change',()=>{st.q='';$('q').value='';$('have').value='';syncH()},true);
+$('sf').addEventListener('submit',e=>{e.preventDefault();st.rand='';st.q=$('q').value.trim();render()});
+const azar=()=>{const pool=R.filter(r=>st.cat==='todas'||st.cat==='fav'||r.t.includes(st.cat)).filter(r=>r.n!==st.rand);st.rand=pool[Math.floor(Math.random()*pool.length)].n;render();$('qInfo').scrollIntoView({block:'center'})};
+$('rnd').addEventListener('click',azar);
+$('qInfo').addEventListener('click',e=>{if(e.target.id==='rndB')azar();if(e.target.id==='qClr'){st.rand='';st.q='';$('q').value='';$('have').value='';syncH();render()}});
+$('catR').addEventListener('change',()=>{st.rand='';st.q='';$('q').value='';$('have').value='';syncH()},true);
 
 function drawLog(){
   const L=[...pesos].sort((a,b)=>a.f<b.f?1:-1).slice(0,10);
