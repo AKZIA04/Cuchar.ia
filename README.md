@@ -37,7 +37,7 @@ Sin configurar, la web funciona en modo local: todo se guarda en el navegador de
 
 ## Política de privacidad
 
-`privacidad.html` es una plantilla. Antes de activar las cuentas, rellena los campos marcados en amarillo (responsable, email de contacto y fecha) y, si puedes, haz que la revise alguien que conozca el RGPD.
+`privacidad.html` está completa (responsable y email de contacto). Si cambias algo del tratamiento de datos, actualiza también la fecha. Conviene que la revise alguien que conozca el RGPD.
 
 ## Archivos
 
@@ -45,4 +45,4 @@ Sin configurar, la web funciona en modo local: todo se guarda en el navegador de
 - `logo.svg`: logotipo de la marca.
 - `firebase-config.js`: configuración de Firebase (en `null` = modo local).
 - `firestore.rules`: reglas de seguridad para que cada persona solo vea sus datos.
-- `privacidad.html`: política de privacidad (plantilla).
+- `privacidad.html`: política de privacidad.
