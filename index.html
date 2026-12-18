@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cucharia · Recetas a tu medida</title>
-<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), puede decir qué ingredientes tiene en casa, y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye un buscador «Crea tu receta» donde escribe lo que le apetece, recetas guardadas, registro de peso cuenta gratuita con email (o copia con un código). Estilo azul marino y dorado.">
+<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), puede decir qué ingredientes tiene en casa, y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye un buscador «Crea tu receta» donde escribe lo que le apetece, recetas guardadas, avisos de comida en el calendario del móvil, registro de peso y cuenta gratuita con email (o copia con un código). Estilo azul marino y dorado.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 300 300%27%3E%3Ccircle cx=%27150%27 cy=%27150%27 r=%27150%27 fill=%27%231E3A64%27/%3E%3Cellipse cx=%27150%27 cy=%27105%27 rx=%2752%27 ry=%2768%27 fill=%27%23F3EDE2%27/%3E%3Crect x=%27138%27 y=%27160%27 width=%2724%27 height=%27120%27 rx=%2712%27 fill=%27%23F3EDE2%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -136,6 +136,7 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
       <li>Úsala sin registrarte, o crea tu cuenta gratis y tenlo todo en cualquier móvil</li>
       <li><span id="nRec">46</span> recetas: gym, casa, Navidad, desayunos y snacks</li>
       <li>Crea tu receta: escribe lo que te apetece y te damos ideas</li>
+      <li>Avisos en tu móvil a la hora de cada comida</li>
       <li>¿No entrenas? Elige «solo quiero cocinar» y listo</li>
     </ul>
   </div>
@@ -191,6 +192,15 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
     <div class="chips" id="catR" role="group" aria-label="Tipo de receta"></div>
     <div id="mealsW"><label for="meals">Comidas al día</label><select id="meals"><option>3</option><option selected>4</option><option>5</option></select></div>
     <div><label for="rac">Cocinar para (personas)</label><input id="rac" type="number" min="1" max="10" value="1" style="width:110px"></div>
+  </div>
+  <div class="box" id="hor">
+    <h3 style="font-size:20px">Mis horarios de comida</h3>
+    <p class="fine" style="margin-top:4px">Pon a qué hora comes y añade los avisos a tu calendario: tu móvil te avisará cada día («Es hora de comer»), aunque no abras la web. Gratis y sin instalar nada.</p>
+    <div class="row" style="margin-top:8px"><div style="flex:0 0 160px"><label for="hMeals">Comidas al día</label><select id="hMeals"><option>3</option><option selected>4</option><option>5</option></select></div></div>
+    <div class="row" id="hTimes" style="margin-top:10px"></div>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:600;margin-top:12px"><input id="hPre" type="checkbox" checked style="width:22px;min-height:22px;flex:none">Avisarme también 30 min antes para empezar a cocinar</label>
+    <div class="btnrow"><button type="button" id="hGo">Añadir avisos a mi calendario</button></div>
+    <p class="fine" id="hMsg" role="status" style="margin:8px 0 0">Se descarga un archivo de calendario: ábrelo y pulsa «Añadir» (iPhone) o «Importar» (Android, Google Calendar). Para cambiar los horarios, borra los eventos «Cucharia» de tu calendario y vuelve a añadirlos.</p>
   </div>
   <div class="box" id="prog">
     <h3 style="font-size:20px">Mi registro de peso</h3>
@@ -269,7 +279,7 @@ const kc=r=>4*r.P+4*r.C+9*r.F;
 let st={cat:'todas'},prof=null;
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(_){return d}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){} window.CUCHARIA?.changed?.()};
-let fav=ld('cucharia-fav',[]),pesos=ld('cucharia-pesos',[]);
+let fav=ld('cucharia-fav',[]),pesos=ld('cucharia-pesos',[]),horario=ld('cucharia-horario',null);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=x=>{const [y,m,d]=x.split('-');return d+'/'+m+'/'+y};
 
@@ -355,6 +365,37 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
 $('catR').addEventListener('change',e=>{st.cat=e.target.value;sv('cucharia-perfil',{p:prof,cat:st.cat}); render()});
 const tog=()=>{const c=$('act').value==='0';$('body').hidden=c;$('cookNote').hidden=!c;$('err').textContent=''};
 $('act').addEventListener('change',tog);tog();
+const MEALN={3:['Desayuno','Comida','Cena'],4:['Desayuno','Comida','Merienda','Cena'],5:['Desayuno','Media mañana','Comida','Merienda','Cena']};
+const MEALT={3:['08:30','14:00','21:00'],4:['08:30','14:00','17:30','21:00'],5:['08:00','11:00','14:00','17:30','21:00']};
+function drawHor(){const n=+$('hMeals').value;const t=horario&&horario.n===n?horario.t:MEALT[n];
+  $('hTimes').innerHTML=MEALN[n].map((m,i)=>`<div style="flex:1 1 120px"><label for="hT${i}">${m}</label><input id="hT${i}" type="time" value="${t[i]}"></div>`).join('')}
+const saveHor=()=>{const n=+$('hMeals').value;horario={n,t:MEALN[n].map((_,i)=>$('hT'+i).value||MEALT[n][i]),pre:$('hPre').checked};sv('cucharia-horario',horario)};
+$('hMeals').addEventListener('change',()=>{$('meals').value=$('hMeals').value;drawHor();saveHor();render()});
+$('hTimes').addEventListener('change',saveHor);$('hPre').addEventListener('change',saveHor);
+$('meals').addEventListener('change',()=>{$('hMeals').value=$('meals').value;drawHor();saveHor()});
+const icsEsc=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+$('hGo').addEventListener('click',()=>{saveHor();
+  const d=new Date(),ymd=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const stamp=d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const url=location.href.split('#')[0];
+  const c=prof&&!prof.cook?calc(prof):null, per=c&&c.kcal?Math.round(c.kcal/horario.n/10)*10:null;
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Cucharia//Horarios//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Cucharia'];
+  MEALN[horario.n].forEach((m,i)=>{const [hh,mm]=horario.t[i].split(':');
+    const desc=`Es hora de ${m==='Comida'?'comer':m.toLowerCase()==='cena'?'cenar':'tu '+m.toLowerCase()}.${per?` Tu objetivo: unas ${per} kcal.`:''} Elige tu receta en ${url}`;
+    L.push('BEGIN:VEVENT',`UID:cucharia-${horario.n}-${i}-${ymd}@cucharia`,`DTSTAMP:${stamp}`,`DTSTART:${ymd}T${hh}${mm}00`,'DURATION:PT30M','RRULE:FREQ=DAILY',
+      `SUMMARY:${icsEsc('Cucharia: es hora de '+(m==='Comida'?'comer':m==='Cena'?'cenar':'tu '+m.toLowerCase()))}`,`DESCRIPTION:${icsEsc(desc)}`,`URL:${url}`,
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(m+': es la hora')}`,'TRIGGER:-PT0M','END:VALARM');
+    if(horario.pre) L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${icsEsc(m+' en 30 minutos: empieza a cocinar')}`,'TRIGGER:-PT30M','END:VALARM');
+    L.push('END:VEVENT')});
+  L.push('END:VCALENDAR');
+  const fold=l=>{const o=[];while(l.length>60){o.push(l.slice(0,60));l=' '+l.slice(60)}o.push(l);return o.join('\r\n')};
+  const blob=new Blob([L.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cucharia-horarios.ics';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  $('hMsg').textContent='Listo: abre el archivo descargado y pulsa «Añadir» (iPhone) o «Importar» (Android). Si no se descargó, prueba desde Safari o Chrome.';
+});
+if(horario&&MEALN[horario.n]){$('hMeals').value=horario.n;$('meals').value=horario.n;$('hPre').checked=horario.pre!==false}
+drawHor();
 $('meals').addEventListener('change',render); $('rac').addEventListener('input',render);
 $('edit').addEventListener('click',()=>{$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;
   document.querySelector(`input[name=cf][value=${st.cat}]`).checked=true; $('edad').focus();});
@@ -423,7 +464,7 @@ $('list').addEventListener('click',e=>{const b=e.target.closest('.save');if(!b)r
   fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];sv('cucharia-fav',fav);
   if(st.cat==='fav')render();else{const on=fav.includes(n);b.setAttribute('aria-pressed',on);b.textContent=on?'Guardada':'Guardar'}});
 const accSum=()=>{$('accSum').textContent=`${prof?(prof.cook?'Perfil: solo cocinar':'Perfil guardado: '+nf(prof.peso,1)+' kg, '+prof.altura+' cm'):'Aún no has creado tu perfil'} · ${fav.length} recetas guardadas · ${pesos.length} registros de peso`};
-const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,perfil:prof?{p:prof,cat:st.cat}:null,fav,pesos}))));
+const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,perfil:prof?{p:prof,cat:st.cat}:null,fav,pesos,horario}))));
 let delArm=false;
 $('accB').addEventListener('click',()=>{const c=$('cuenta');c.hidden=!c.hidden;if(!c.hidden){accSum();$('accMsg').textContent='';c.scrollIntoView()}});
 $('accX').addEventListener('click',()=>{$('cuenta').hidden=true});
@@ -432,18 +473,20 @@ $('bkC').addEventListener('click',async()=>{try{await navigator.clipboard.writeT
 function applyData(d){
   fav=Array.isArray(d.fav)?d.fav.filter(x=>typeof x==='string'):[]; pesos=Array.isArray(d.pesos)?d.pesos.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.f)&&+x.kg>0).map(x=>({f:x.f,kg:+x.kg})):[];
   try{localStorage.setItem('cucharia-fav',JSON.stringify(fav));localStorage.setItem('cucharia-pesos',JSON.stringify(pesos))}catch(_){}
+  if(d.horario&&MEALN[d.horario.n]&&Array.isArray(d.horario.t)){horario={n:d.horario.n,t:d.horario.t.map(String),pre:d.horario.pre!==false};try{localStorage.setItem('cucharia-horario',JSON.stringify(horario))}catch(_){}
+    $('hMeals').value=horario.n;$('meals').value=horario.n;$('hPre').checked=horario.pre;drawHor()}
   if(d.perfil&&d.perfil.p){try{localStorage.setItem('cucharia-perfil',JSON.stringify(d.perfil))}catch(_){} boot()}
   accSum();render();
 }
-window.CUCHARIA={get:()=>({perfil:prof?{p:prof,cat:st.cat}:null,fav,pesos}),set:applyData,changed:null};
+window.CUCHARIA={get:()=>({perfil:prof?{p:prof,cat:st.cat}:null,fav,pesos,horario}),set:applyData,changed:null};
 $('bkR').addEventListener('click',()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('bkIn').value.trim()))));
   if(!d||d.v!==1)throw 0; applyData(d); window.CUCHARIA.changed?.();
   $('bkIn').value='';$('accMsg').textContent='Datos recuperados.';
 }catch(_){$('accMsg').textContent='Ese código no es válido. Revisa que lo hayas pegado entero.'}});
 $('delB').addEventListener('click',()=>{if(!delArm){delArm=true;$('delB').textContent='Pulsa otra vez para borrarlo todo';setTimeout(()=>{delArm=false;$('delB').textContent='Borrar todos mis datos'},5000);return}
   delArm=false;$('delB').textContent='Borrar todos mis datos';
-  for(const k of ['cucharia-perfil','cucharia-fav','cucharia-pesos'])try{localStorage.removeItem(k)}catch(_){}
-  fav=[];pesos=[];prof=null;st.cat='todas';$('f').reset();tog();$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;accSum();$('accMsg').textContent='Datos borrados de este dispositivo'+(window.CUCHARIA.user?' (tu cuenta en la nube sigue intacta).':'.')});
+  for(const k of ['cucharia-perfil','cucharia-fav','cucharia-pesos','cucharia-horario'])try{localStorage.removeItem(k)}catch(_){}
+  fav=[];pesos=[];horario=null;drawHor();prof=null;st.cat='todas';$('f').reset();tog();$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;accSum();$('accMsg').textContent='Datos borrados de este dispositivo'+(window.CUCHARIA.user?' (tu cuenta en la nube sigue intacta).':'.')});
 
 addEventListener('claude:export',e=>e.detail.setRows('#list',R.map(r=>({Receta:r.n,Categorías:r.t.join(', '),Minutos:r.min,'kcal ración base':kc(r),'Proteína (g)':r.P,'Hidratos (g)':r.C,'Grasas (g)':r.F,Ingredientes:r.ing.map(x=>(x[0]?x[0]+' '+x[1]+' ':'')+x[2].split('|')[0]).join('; '),Pasos:r.pa.join(' ')}))));
 
@@ -474,7 +517,7 @@ if(cfg&&cfg.apiKey&&C){
     const push=()=>{if(!auth.currentUser||applying)return;clearTimeout(t);t=setTimeout(()=>F.setDoc(ref(),{...C.get(),actualizado:F.serverTimestamp()}).catch(()=>msg('No se pudo guardar en la nube; se reintentará con el próximo cambio.')),800)};
     C.changed=push;
     const merge=(loc,rem)=>{const byDate=new Map();for(const x of rem.pesos||[])byDate.set(x.f,x);for(const x of loc.pesos||[])byDate.set(x.f,x);
-      return {perfil:rem.perfil||loc.perfil,fav:[...new Set([...(rem.fav||[]),...(loc.fav||[])])],pesos:[...byDate.values()]}};
+      return {horario:rem.horario||loc.horario||null,perfil:rem.perfil||loc.perfil,fav:[...new Set([...(rem.fav||[]),...(loc.fav||[])])],pesos:[...byDate.values()]}};
     A.onAuthStateChanged(auth,async u=>{
       C.user=u||null; $('cOut').hidden=!!u; $('cInside').hidden=!u; $('cWho').textContent=u?u.email:'';
       $('accB').textContent=u?'Mi cuenta ✓':'Mi cuenta';

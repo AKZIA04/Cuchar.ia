@@ -9,6 +9,7 @@ Recetas ajustadas a tu cuerpo y a tu objetivo. Página estática (un solo `index
 - Categorías: gym, cocina en casa, Navidad, rápidas, desayunos, snacks y postres, vegetarianas y «Mis guardadas».
 - «Crea tu receta»: buscador en lenguaje natural («algo dulce y rápido para la peli»). Funciona con reglas en el propio navegador, sin IA de pago ni servidor.
 - «Mi cuenta»: recetas guardadas, registro de peso, cuenta con email (si Firebase está configurado) y un código de respaldo para recuperarlo todo en otro dispositivo.
+- «Mis horarios de comida»: la persona pone sus horas y descarga un archivo de calendario (.ics) con avisos diarios (a la hora y, opcionalmente, 30 min antes). El calendario del móvil avisa aunque no abra la web; no necesita servidor.
 - «¿Qué tienes en casa?»: la persona escribe o toca sus ingredientes y ve las recetas que puede hacer, con lo que le falta.
 - Los datos se guardan solo en el navegador de cada persona (`localStorage`); no se envían a ningún servidor.
 
