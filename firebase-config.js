@@ -15,4 +15,11 @@
 //   messagingSenderId: "123456789",
 //   appId: "1:123456789:web:abc123"
 // };
-window.FIREBASE_CONFIG = null;
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC-j9DhHxQN6ITiATJ_fq9FI6oWuk4w-SE",
+  authDomain: "cucharia-60bf9.firebaseapp.com",
+  projectId: "cucharia-60bf9",
+  storageBucket: "cucharia-60bf9.firebasestorage.app",
+  messagingSenderId: "1033846694625",
+  appId: "1:1033846694625:web:8db1e01e386d3659814da0"
+};
