@@ -9,6 +9,7 @@ Recetas ajustadas a tu cuerpo y a tu objetivo. Página estática (un solo `index
 - Categorías: gym, cocina en casa, Navidad, rápidas, desayunos, snacks y postres, vegetarianas y «Mis guardadas».
 - «Crea tu receta»: buscador en lenguaje natural («algo dulce y rápido para la peli»). Funciona con reglas en el propio navegador, sin IA de pago ni servidor.
 - «Mi cuenta»: recetas guardadas, registro de peso y un código de respaldo para recuperarlo todo en otro dispositivo, sin email ni contraseña.
+- «¿Qué tienes en casa?»: la persona escribe o toca sus ingredientes y ve las recetas que puede hacer, con lo que le falta.
 - Los datos se guardan solo en el navegador de cada persona (`localStorage`); no se envían a ningún servidor.
 
 ## Avisos

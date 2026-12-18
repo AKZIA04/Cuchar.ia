@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cucharia · Recetas a tu medida</title>
-<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye un buscador «Crea tu receta» donde escribe lo que le apetece, recetas guardadas, registro de peso y copia de su cuenta con un código. Estilo azul marino y dorado.">
+<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), puede decir qué ingredientes tiene en casa, y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye un buscador «Crea tu receta» donde escribe lo que le apetece, recetas guardadas, registro de peso y copia de su cuenta con un código. Estilo azul marino y dorado.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 300 300%27%3E%3Ccircle cx=%27150%27 cy=%27150%27 r=%27150%27 fill=%27%231E3A64%27/%3E%3Cellipse cx=%27150%27 cy=%27105%27 rx=%2752%27 ry=%2768%27 fill=%27%23F3EDE2%27/%3E%3Crect x=%27138%27 y=%27160%27 width=%2724%27 height=%27120%27 rx=%2712%27 fill=%27%23F3EDE2%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -164,6 +164,10 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
     <div class="row"><div style="flex:1 1 260px"><input id="q" type="search" autocomplete="off" placeholder="Ej.: estoy solo, voy a ver una peli y quiero algo dulce y rápido"></div>
     <div style="flex:0 0 auto"><button type="submit">Crear mi receta</button></div></div>
     <div class="chips" id="qEx" style="margin-top:10px"></div>
+    <label for="have" style="font-size:15px;margin:16px 0 6px">¿Qué tienes en casa? (opcional) Escribe tus ingredientes separados por comas o tócalos abajo</label>
+    <input id="have" type="text" autocomplete="off" placeholder="Ej.: huevos, arroz, atún, tomate">
+    <div class="chips" id="hEx" style="margin-top:10px"></div>
+    <p class="fine" style="margin:6px 0 0">Damos por hecho que tienes sal, aceite, ajo y especias.</p>
     <p id="qInfo" class="fine" style="margin:8px 0 0" hidden></p>
   </form>
   <div class="bar">
@@ -288,8 +292,10 @@ function render(){
   $('notes').innerHTML=c.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('');
   $('prog').hidden=cook; drawLog();
   let L=R.filter(r=>st.cat==='todas'||(st.cat==='fav'?fav.includes(r.n):r.t.includes(st.cat)));
-  const S=st.q?buscar(st.q):null; $('qInfo').hidden=!S;
-  if(S){L=S.list;$('qInfo').innerHTML=(S.got.length?'Entendido: <strong>'+esc(S.got.join(' · '))+'</strong>. ':'')+(S.list.length?S.list.length+' ideas para ti.':'No encontré nada con eso; prueba con otras palabras.')+' <button type="button" class="ghost save" id="qClr" style="margin-left:6px">Quitar búsqueda</button>'}
+  const H=haveList(), S=(st.q||H.length)?buscar(st.q||''):null; $('qInfo').hidden=!S;
+  if(S&&H.length){const base=st.q?S.list:R; L=base.map(r=>({r,c:cover(r,H)})).filter(x=>x.c.has>0&&x.c.has/x.c.tot>=.5).sort((a,b)=>(b.c.has/b.c.tot-a.c.has/a.c.tot)||(a.c.miss.length-b.c.miss.length)).slice(0,12).map(x=>x.r);
+    S.got=[...S.got,'con lo que tienes: '+$('have').value.split(',').map(x=>x.trim()).filter(Boolean).join(', ')]; S.list=L}
+  if(S){L=S.list;$('qInfo').innerHTML=(S.got.length?'Entendido: <strong>'+esc(S.got.join(' · '))+'</strong>. ':'')+(S.list.length?S.list.length+' ideas para ti.':H.length?'Con esos ingredientes no llegamos a la mitad de ninguna receta: añade alguno más.':'No encontré nada con eso; prueba con otras palabras.')+' <button type="button" class="ghost save" id="qClr" style="margin-left:6px">Quitar búsqueda</button>'}
   else if(!cook&&prof.obj!=='mantener'&&c.kcal) L=[...L].sort((a,b)=>b.P/kc(b)-a.P/kc(a));
   $('list').innerHTML=L.length?L.map(r=>{
     const k=kc(r); let f=1;
@@ -304,6 +310,7 @@ function render(){
       <div class="meta">${r.min} min · ${rac>1?rac+' raciones':'1 ración'}</div>
       <div class="macros"><span><b>${nf(Math.round(kk))}</b>kcal</span><span><b>${nf(Math.round(r.P*f))} g</b>proteína</span><span><b>${nf(Math.round(r.C*f))} g</b>hidratos</span><span><b>${nf(Math.round(r.F*f))} g</b>grasas</span></div>
       <p class="fit" style="margin:0">${esc(fit)}</p>
+      ${H.length?(c=>`<p class="fit" style="margin:0;color:var(--btn)">Tienes ${c.has} de ${c.tot} ingredientes${c.miss.length?'. Te falta: '+esc(c.miss.join(', ')):'. ¡Lo tienes todo!'}</p>`)(cover(r,H)):''}
       <p class="meta" style="margin:0">Valores por ración.</p>
       <details><summary>Ingredientes y pasos</summary>
         <ul>${r.ing.map(([q,u,n])=>{const [a,b]=n.split('|'),pl=b&&q&&u==='ud'&&Math.max(.5,Math.round(q*m*2)/2)>1;return `<li>${q?esc(fq(q*m,u)):''}${esc(pl?b:a)}${q?'':' (al gusto)'}</li>`}).join('')}</ul>
@@ -365,12 +372,26 @@ function buscar(q){
   if(list.length<3) list=[...list,...sc.filter(x=>x.miss===1&&x.s+4>0&&tests.length>1).sort(by)];
   return {got,list:list.slice(0,8).map(x=>x.r)};
 }
+const STAPLE=/\b(aove|aceite|sal|pimienta|especias?|comino|pimenton|canela|agua|caldo|vinagre|ajo|oregano|curry)\b/;
+const ALIAS=t=>t.replace(/parmesano|mozzarella|queso crema|feta/,m=>m+' queso').replace(/claras de huevo/,'claras huevo').replace(/skyr/,'skyr yogur').replace(/contramuslo|pechuga de pollo/,m=>m+' pollo').replace(/arroz (basmati|integral)/,m=>m+' arroz');
+const stem=w=>w.replace(/(es|s)$/,'');
+function haveList(){return [...new Set(norm($('have').value).split(/[,;\n]+| y /).map(x=>x.trim()).filter(x=>x.length>=2))]}
+function cover(r,H){const main=r.ing.filter(x=>x[0]>0&&!STAPLE.test(norm(x[2].split('|')[0])));
+  const miss=[];let has=0;for(const x of main){const t=ALIAS(norm(x[2].split('|')[0]));
+    if(H.some(h=>{const hs=stem(h);return t.includes(h)||(hs.length>=3&&t.includes(hs))}))has++;else miss.push(x[2].split('|')[0])}
+  return {has,tot:main.length||1,miss}}
+const HV=['huevos','pollo','arroz','pasta','atún','garbanzos','lentejas','avena','plátano','yogur','tomate','cebolla','calabacín','patata','salmón','queso','leche','espinacas','pan','manzana'];
+const syncH=()=>{const L=$('have').value.split(',').map(x=>x.trim());for(const b of $('hEx').children)b.setAttribute('aria-pressed',L.includes(b.dataset.h))};
+$('hEx').innerHTML=HV.map(x=>`<button type="button" class="ghost save" data-h="${esc(x)}" aria-pressed="false">${esc(x)}</button>`).join('');
+$('hEx').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;let L=$('have').value.split(',').map(x=>x.trim()).filter(Boolean);
+  L=L.includes(b.dataset.h)?L.filter(x=>x!==b.dataset.h):[...L,b.dataset.h];$('have').value=L.join(', ');syncH();render()});
+$('have').addEventListener('change',()=>{syncH();render()});
 const EX=['Estoy solo y voy a ver una peli: algo dulce','Cena ligera y rápida','Algo salado para picar','Mucha proteína para después del gym','Cena de Navidad con invitados','Desayuno rápido'];
 $('qEx').innerHTML=EX.map(x=>`<button type="button" class="ghost save" data-q="${esc(x)}">${esc(x)}</button>`).join('');
 $('qEx').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('q').value=b.dataset.q;st.q=b.dataset.q;render()});
 $('sf').addEventListener('submit',e=>{e.preventDefault();st.q=$('q').value.trim();render()});
-$('qInfo').addEventListener('click',e=>{if(e.target.id==='qClr'){st.q='';$('q').value='';render()}});
-$('catR').addEventListener('change',()=>{st.q='';$('q').value=''},true);
+$('qInfo').addEventListener('click',e=>{if(e.target.id==='qClr'){st.q='';$('q').value='';$('have').value='';syncH();render()}});
+$('catR').addEventListener('change',()=>{st.q='';$('q').value='';$('have').value='';syncH()},true);
 
 function drawLog(){
   const L=[...pesos].sort((a,b)=>a.f<b.f?1:-1).slice(0,10);
