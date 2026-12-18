@@ -87,9 +87,10 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
 <body>
 <header><div class="wrap">
   <div class="brand"><svg width="38" height="38" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="150" fill="#1E3A64"/><ellipse cx="150" cy="105" rx="52" ry="68" fill="#F3EDE2"/><rect x="138" y="160" width="24" height="120" rx="12" fill="#F3EDE2"/><path d="M240 25 Q240 65 280 65 Q240 65 240 105 Q240 65 200 65 Q240 65 240 25 Z" fill="#D4AF5A"/></svg><span>Cuchar<b>ia</b></span></div>
-  <div class="btns"><button class="ghost" id="edit" type="button" hidden>Cambiar mis datos</button><button class="ghost" id="accB" type="button">Mi cuenta</button></div>
+  <div class="btns"><button class="ghost" id="edit" type="button" hidden>Cambiar mis datos</button><button class="ghost" id="favB" type="button">Recetas guardadas</button><button class="ghost" id="accB" type="button">Mi cuenta</button></div>
 </div></header>
 
+<div id="toast" role="status" hidden style="position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:#0E1A2B;color:#F3EDE2;border:2px solid #D4AF5A;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.35);width:max-content;max-width:calc(100% - 24px)"><span id="toastT"></span><button type="button" id="toastB" style="background:#D4AF5A;color:#0E1A2B;padding:8px 14px;min-height:40px">Ver guardadas</button></div>
 <section id="cuenta" hidden><div class="wrap">
   <div class="box">
     <h2 style="font-size:28px;margin-bottom:8px">Mi cuenta</h2>
@@ -213,6 +214,7 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
     <ul class="log" id="plog"></ul>
   </div>
   <div class="cards" id="list"></div>
+  <p class="fine">Tus recetas guardadas están en el botón «Recetas guardadas» de arriba.</p>
   <p class="fine">Recetas aún sin probar en cocina: son propuestas. Los valores nutricionales son aproximados, calculados con tablas de composición estándar, y varían según la marca y el producto.</p>
 </div></section>
 
@@ -283,8 +285,8 @@ let fav=ld('cucharia-fav',[]),pesos=ld('cucharia-pesos',[]),horario=ld('cucharia
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=x=>{const [y,m,d]=x.split('-');return d+'/'+m+'/'+y};
 
-const chips=(name,extra=[])=>[...CATS,...extra].map(([v,l])=>`<input type="radio" name="${name}" id="${name}-${v}" value="${v}"${v==='todas'?' checked':''}><label for="${name}-${v}">${l}</label>`).join('');
-$('catF').innerHTML=chips('cf');$('catR').innerHTML=chips('cr',[['fav','Mis guardadas']]);$('nRec').textContent=R.length;
+const chips=(name,extra=[])=>[CATS[0],...extra,...CATS.slice(1)].map(([v,l])=>`<input type="radio" name="${name}" id="${name}-${v}" value="${v}"${v==='todas'?' checked':''}><label for="${name}-${v}">${l}</label>`).join('');
+$('catF').innerHTML=chips('cf');$('catR').innerHTML=chips('cr',[['fav','Recetas guardadas']]);$('nRec').textContent=R.length;
 
 function calc(p){
   const bmr=10*p.peso+6.25*p.altura-5*p.edad+(p.sexo==='h'?5:-161);
@@ -317,7 +319,7 @@ function render(){
     ['Gasto estimado',nf(Math.round(c.tdee/10)*10)+' kcal']
   ].map(([a,b])=>`<div><small>${a}</small><strong>${b}</strong></div>`).join('');
   $('notes').innerHTML=c.notes.map(n=>`<p class="note">${esc(n)}</p>`).join('');
-  $('prog').hidden=cook; drawLog();
+  const fv=st.cat==='fav'; $('prog').hidden=cook||fv; $('hor').hidden=fv; drawLog(); favCount();
   let L=R.filter(r=>st.cat==='todas'||(st.cat==='fav'?fav.includes(r.n):r.t.includes(st.cat)));
   const H=haveList(), S=(st.q||H.length)?buscar(st.q||''):null; $('qInfo').hidden=!S;
   if(S&&H.length){const base=st.q?S.list:R; L=base.map(r=>({r,c:cover(r,H)})).filter(x=>x.c.has>0&&x.c.has/x.c.tot>=.5).sort((a,b)=>(b.c.has/b.c.tot-a.c.has/a.c.tot)||(a.c.miss.length-b.c.miss.length)).slice(0,12).map(x=>x.r);
@@ -342,7 +344,7 @@ function render(){
       <details><summary>Ingredientes y pasos</summary>
         <ul>${r.ing.map(([q,u,n])=>{const [a,b]=n.split('|'),pl=b&&q&&u==='ud'&&Math.max(.5,Math.round(q*m*2)/2)>1;return `<li>${q?esc(fq(q*m,u)):''}${esc(pl?b:a)}${q?'':' (al gusto)'}</li>`}).join('')}</ul>
         <ol>${r.pa.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
-      </details></article>`}).join(''):(st.cat==='fav'?'<p>Aún no has guardado recetas. Pulsa «Guardar» en las que te gusten y las tendrás aquí.</p>':'<p>No hay recetas en esta categoría todavía.</p>');
+      </details></article>`}).join(''):(st.cat==='fav'?'<p>Aún no has guardado recetas. Pulsa «Guardar» en las que te gusten y aparecerán aquí, en «Recetas guardadas».</p>':'<p>No hay recetas en esta categoría todavía.</p>');
 }
 
 function read(){
@@ -354,6 +356,10 @@ function read(){
   if(!(p.altura>=130&&p.altura<=230)) return 'Escribe una altura entre 130 y 230 cm.';
   return p;
 }
+function favCount(){const l=document.querySelector('label[for=cr-fav]');if(l)l.textContent=`Recetas guardadas (${fav.length})`;$('favB').textContent=fav.length?`Recetas guardadas (${fav.length})`:'Recetas guardadas'}
+function goFav(){if(!prof)prof={cook:true,act:0};st.cat='fav';st.q='';$('q').value='';$('cuenta').hidden=true;show();$('catR').scrollIntoView({block:'start'})}
+let tT=null;function toast(t,btn){$('toastT').textContent=t;$('toastB').hidden=!btn;$('toast').hidden=false;clearTimeout(tT);tT=setTimeout(()=>{$('toast').hidden=true},4000)}
+$('favB').addEventListener('click',goFav);$('toastB').addEventListener('click',()=>{$('toast').hidden=true;goFav()});
 function show(){ $('res').hidden=false; $('start').hidden=true; $('edit').hidden=false;
   document.querySelector(`input[name=cr][value=${st.cat}]`).checked=true; render(); window.scrollTo(0,0);}
 
@@ -398,7 +404,7 @@ if(horario&&MEALN[horario.n]){$('hMeals').value=horario.n;$('meals').value=horar
 drawHor();
 $('meals').addEventListener('change',render); $('rac').addEventListener('input',render);
 $('edit').addEventListener('click',()=>{$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;
-  document.querySelector(`input[name=cf][value=${st.cat}]`).checked=true; $('edad').focus();});
+  {const c=document.querySelector(`input[name=cf][value=${st.cat}]`)||document.querySelector(`input[name=cf][value=todas]`);c.checked=true} $('edad').focus();});
 
 const DULCE=['Skyr con frutos rojos y nueces','Batido post-entreno de plátano y cacahuete','Tortitas proteicas de requesón','Mousse de chocolate y aguacate','Turrón casero de chocolate y almendra','Avena horneada de manzana y canela','Tortitas de plátano y avena','Barritas de avena sin horno','Helado de plátano y cacahuete','Bizcocho de yogur en taza','Mazapán casero','Tortilla de claras con avena y plátano'];
 const norm=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -462,7 +468,8 @@ $('pf').addEventListener('submit',e=>{e.preventDefault();
   $('pKg').value='';render();});
 $('list').addEventListener('click',e=>{const b=e.target.closest('.save');if(!b)return;const n=b.dataset.n;
   fav=fav.includes(n)?fav.filter(x=>x!==n):[...fav,n];sv('cucharia-fav',fav);
-  if(st.cat==='fav')render();else{const on=fav.includes(n);b.setAttribute('aria-pressed',on);b.textContent=on?'Guardada':'Guardar'}});
+  const on=fav.includes(n);favCount();toast(on?'Guardada en «Recetas guardadas»':'Quitada de tus recetas guardadas',on&&st.cat!=='fav');
+  if(st.cat==='fav')render();else{b.setAttribute('aria-pressed',on);b.textContent=on?'Guardada':'Guardar'}});
 const accSum=()=>{$('accSum').textContent=`${prof?(prof.cook?'Perfil: solo cocinar':'Perfil guardado: '+nf(prof.peso,1)+' kg, '+prof.altura+' cm'):'Aún no has creado tu perfil'} · ${fav.length} recetas guardadas · ${pesos.length} registros de peso`};
 const pack=()=>btoa(unescape(encodeURIComponent(JSON.stringify({v:1,perfil:prof?{p:prof,cat:st.cat}:null,fav,pesos,horario}))));
 let delArm=false;
@@ -476,7 +483,7 @@ function applyData(d){
   if(d.horario&&MEALN[d.horario.n]&&Array.isArray(d.horario.t)){horario={n:d.horario.n,t:d.horario.t.map(String),pre:d.horario.pre!==false};try{localStorage.setItem('cucharia-horario',JSON.stringify(horario))}catch(_){}
     $('hMeals').value=horario.n;$('meals').value=horario.n;$('hPre').checked=horario.pre;drawHor()}
   if(d.perfil&&d.perfil.p){try{localStorage.setItem('cucharia-perfil',JSON.stringify(d.perfil))}catch(_){} boot()}
-  accSum();render();
+  accSum();render();favCount();
 }
 window.CUCHARIA={get:()=>({perfil:prof?{p:prof,cat:st.cat}:null,fav,pesos,horario}),set:applyData,changed:null};
 $('bkR').addEventListener('click',()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('bkIn').value.trim()))));
@@ -486,7 +493,7 @@ $('bkR').addEventListener('click',()=>{try{const d=JSON.parse(decodeURIComponent
 $('delB').addEventListener('click',()=>{if(!delArm){delArm=true;$('delB').textContent='Pulsa otra vez para borrarlo todo';setTimeout(()=>{delArm=false;$('delB').textContent='Borrar todos mis datos'},5000);return}
   delArm=false;$('delB').textContent='Borrar todos mis datos';
   for(const k of ['cucharia-perfil','cucharia-fav','cucharia-pesos','cucharia-horario'])try{localStorage.removeItem(k)}catch(_){}
-  fav=[];pesos=[];horario=null;drawHor();prof=null;st.cat='todas';$('f').reset();tog();$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;accSum();$('accMsg').textContent='Datos borrados de este dispositivo'+(window.CUCHARIA.user?' (tu cuenta en la nube sigue intacta).':'.')});
+  fav=[];pesos=[];horario=null;favCount();drawHor();prof=null;st.cat='todas';$('f').reset();tog();$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;accSum();$('accMsg').textContent='Datos borrados de este dispositivo'+(window.CUCHARIA.user?' (tu cuenta en la nube sigue intacta).':'.')});
 
 addEventListener('claude:export',e=>e.detail.setRows('#list',R.map(r=>({Receta:r.n,Categorías:r.t.join(', '),Minutos:r.min,'kcal ración base':kc(r),'Proteína (g)':r.P,'Hidratos (g)':r.C,'Grasas (g)':r.F,Ingredientes:r.ing.map(x=>(x[0]?x[0]+' '+x[1]+' ':'')+x[2].split('|')[0]).join('; '),Pasos:r.pa.join(' ')}))));
 
