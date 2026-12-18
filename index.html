@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cucharia · Recetas a tu medida</title>
-<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), puede decir qué ingredientes tiene en casa, y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye «Crea tu receta» con los ingredientes que tiene en casa o una receta al azar, recetas guardadas, avisos de comida en el calendario del móvil, registro de peso y cuenta gratuita con email (o copia con un código). Estilo azul marino y dorado.">
+<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), puede decir qué ingredientes tiene en casa, y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye «Crea tu receta» con los ingredientes que tiene en casa o una receta al azar, recetas guardadas, registro de peso y cuenta gratuita con email (o copia con un código). Estilo azul marino y dorado.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 300 300%27%3E%3Ccircle cx=%27150%27 cy=%27150%27 r=%27150%27 fill=%27%231E3A64%27/%3E%3Cellipse cx=%27150%27 cy=%27105%27 rx=%2752%27 ry=%2768%27 fill=%27%23F3EDE2%27/%3E%3Crect x=%27138%27 y=%27160%27 width=%2724%27 height=%27120%27 rx=%2712%27 fill=%27%23F3EDE2%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -499,7 +499,7 @@ $('bkC').addEventListener('click',async()=>{try{await navigator.clipboard.writeT
 function applyData(d){
   fav=Array.isArray(d.fav)?d.fav.filter(x=>typeof x==='string'):[]; pesos=Array.isArray(d.pesos)?d.pesos.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.f)&&+x.kg>0).map(x=>({f:x.f,kg:+x.kg})):[];
   try{localStorage.setItem('cucharia-fav',JSON.stringify(fav));localStorage.setItem('cucharia-pesos',JSON.stringify(pesos))}catch(_){}
-  if(d.horario&&MEALN[d.horario.n]&&Array.isArray(d.horario.t)){horario={n:d.horario.n,t:d.horario.t.map(String),pre:d.horario.pre!==false};try{localStorage.setItem('cucharia-horario',JSON.stringify(horario))}catch(_){}
+  if(d.horario&&[3,4,5].includes(+d.horario.n)&&Array.isArray(d.horario.t)){horario={n:d.horario.n,t:d.horario.t.map(String),pre:d.horario.pre!==false};try{localStorage.setItem('cucharia-horario',JSON.stringify(horario))}catch(_){}
     $('meals').value=horario.n}
   if(d.perfil&&d.perfil.p){try{localStorage.setItem('cucharia-perfil',JSON.stringify(d.perfil))}catch(_){} boot()}
   accSum();render();favCount();
