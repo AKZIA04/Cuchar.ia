@@ -1,1 +1,24 @@
 # Cuchar.ia
+
+Recetas ajustadas a tu cuerpo y a tu objetivo. Página estática (un solo `index.html`, sin compilación) servida con GitHub Pages.
+
+## Qué hace
+
+- Quien no entrena elige «No entreno: solo quiero cocinar» y ve las recetas con la ración normal, sin dar datos.
+- Quien entrena introduce su edad, sexo, peso, altura, actividad y objetivo (perder grasa, mantenerse o ganar músculo). La página estima sus calorías y su proteína diarias (fórmula de Mifflin-St Jeor) y ajusta los gramos de cada receta a su ración.
+- Categorías: gym, cocina en casa, Navidad, rápidas, desayunos y vegetarianas.
+- Los datos se guardan solo en el navegador de cada persona (`localStorage`); no se envían a ningún servidor.
+
+## Avisos
+
+- Las recetas son propuestas aún sin probar en cocina, y los valores nutricionales son aproximados.
+- Las cifras son orientativas y no sustituyen el consejo de un dietista-nutricionista o un médico.
+
+## Editar recetas
+
+Las recetas están en el array `R` dentro de `index.html`. Cada una tiene proteína (`P`), hidratos (`C`) y grasas (`F`) por ración, y los ingredientes por ración como `[cantidad, unidad, nombre]`. Las calorías se calculan solas (4·P + 4·C + 9·F).
+
+## Archivos
+
+- `index.html`: la web completa.
+- `logo.svg`: logotipo de la marca.

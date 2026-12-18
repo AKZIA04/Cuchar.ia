@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-label="Logotipo conceptual de Cucharia">
+  <rect width="1200" height="400" fill="#0E1A2B"/>
+  <!-- Icono: cuchara + chispa (IA) -->
+  <circle cx="200" cy="200" r="150" fill="#1E3A64"/>
+  <ellipse cx="200" cy="150" rx="52" ry="68" fill="#F3EDE2"/>
+  <rect x="188" y="205" width="24" height="120" rx="12" fill="#F3EDE2"/>
+  <path d="M290 70 Q290 110 330 110 Q290 110 290 150 Q290 110 250 110 Q290 110 290 70 Z" fill="#D4AF5A"/>
+  <path d="M245 55 Q245 72 262 72 Q245 72 245 89 Q245 72 228 72 Q245 72 245 55 Z" fill="#D4AF5A"/>
+  <!-- Wordmark -->
+  <text x="400" y="225" font-family="'Poppins','Nunito','Arial Rounded MT Bold',Arial,sans-serif" font-size="140" font-weight="700" fill="#F3EDE2">Cuchar<tspan fill="#D4AF5A">ia</tspan></text>
+  <text x="405" y="300" font-family="'Nunito',Arial,sans-serif" font-size="44" fill="#A7B4C6">Cocina real, ideas inteligentes</text>
+</svg>
