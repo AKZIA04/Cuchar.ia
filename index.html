@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cucharia · Recetas a tu medida</title>
-<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), puede decir qué ingredientes tiene en casa, y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye un buscador «Crea tu receta» donde escribe lo que le apetece, recetas guardadas, registro de peso y copia de su cuenta con un código. Estilo azul marino y dorado.">
+<meta name="claude:search" content="Web gratuita de recetas personalizadas. La persona pone edad, peso, altura y objetivo (o elige solo cocinar), puede decir qué ingredientes tiene en casa, y ve recetas con los gramos ajustados a su ración, por categorías como gym, casa, Navidad o snacks. Incluye un buscador «Crea tu receta» donde escribe lo que le apetece, recetas guardadas, registro de peso cuenta gratuita con email (o copia con un código). Estilo azul marino y dorado.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 300 300%27%3E%3Ccircle cx=%27150%27 cy=%27150%27 r=%27150%27 fill=%27%231E3A64%27/%3E%3Cellipse cx=%27150%27 cy=%27105%27 rx=%2752%27 ry=%2768%27 fill=%27%23F3EDE2%27/%3E%3Crect x=%27138%27 y=%27160%27 width=%2724%27 height=%27120%27 rx=%2712%27 fill=%27%23F3EDE2%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -93,8 +93,27 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
 <section id="cuenta" hidden><div class="wrap">
   <div class="box">
     <h2 style="font-size:28px;margin-bottom:8px">Mi cuenta</h2>
-    <p style="margin:0 0 6px">Tu cuenta es gratis y no necesita email ni contraseña. Se guarda en este móvil u ordenador: tu perfil, tus recetas guardadas y tu registro de peso.</p>
+    <p style="margin:0 0 6px">Tu cuenta es gratis. Guarda tu perfil, tus recetas guardadas y tu registro de peso.</p>
     <p id="accSum" style="font-weight:700;margin:0 0 10px"></p>
+    <div id="cloud" hidden>
+      <h3 style="font-size:18px;margin-top:14px">Tu cuenta en todos tus dispositivos</h3>
+      <div id="cOut">
+        <p class="fine" style="margin-top:4px">Crea tu cuenta gratis con tu email y entra desde cualquier móvil u ordenador: lo tendrás todo.</p>
+        <form id="cf" novalidate>
+          <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px">
+            <div><label for="cEmail">Email</label><input id="cEmail" type="email" autocomplete="email" inputmode="email"></div>
+            <div><label for="cPass">Contraseña (mínimo 6 caracteres)</label><input id="cPass" type="password" autocomplete="current-password"></div>
+          </div>
+          <label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin-top:12px"><input id="cOk" type="checkbox" style="width:22px;min-height:22px;margin-top:2px;flex:none"><span>Acepto la <a href="privacidad.html" style="color:inherit">política de privacidad</a> y que se guarden en mi cuenta mis datos, incluido mi peso. (Solo hace falta para crear la cuenta.)</span></label>
+          <div class="btnrow"><button type="submit" id="cNew">Crear cuenta gratis</button><button type="button" class="ghost" id="cIn">Entrar</button><button type="button" class="ghost" id="cForgot">He olvidado mi contraseña</button></div>
+        </form>
+      </div>
+      <div id="cInside" hidden>
+        <p style="margin:8px 0">Has entrado como <strong id="cWho"></strong>. Todo lo que hagas se guarda en tu cuenta.</p>
+        <div class="btnrow"><button type="button" class="ghost" id="cOutB">Cerrar sesión</button><button type="button" class="danger" id="cDel">Eliminar mi cuenta</button></div>
+      </div>
+      <p class="err" id="cMsg" role="status" style="color:inherit"></p>
+    </div>
     <h3 style="font-size:18px;margin-top:14px">Que no se pierda nada</h3>
     <p class="fine" style="margin-top:4px">Copia tu código de respaldo y guárdalo (en tus notas o en un correo a ti mismo). Si cambias de móvil o borras el navegador, pégalo aquí y lo recuperas todo.</p>
     <div class="btnrow"><button type="button" id="bkB">Ver mi código de respaldo</button><button type="button" class="ghost" id="bkC" hidden>Copiar código</button></div>
@@ -114,9 +133,9 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
     <p>Pon tu edad, peso, altura y objetivo. En 30 segundos tienes tus recetas con los gramos exactos para ti: para perder grasa, mantenerte o ganar músculo.</p>
     <ul class="ticks">
       <li>Gratis: sin pagos, sin suscripciones, sin anuncios</li>
-      <li>Sin email ni contraseña: tu cuenta se guarda en tu móvil</li>
+      <li>Úsala sin registrarte, o crea tu cuenta gratis y tenlo todo en cualquier móvil</li>
       <li><span id="nRec">46</span> recetas: gym, casa, Navidad, desayunos y snacks</li>
-      <li>Crea tu receta: escribe lo que piensas («algo dulce y rápido para la peli») y te damos ideas</li>
+      <li>Crea tu receta: escribe lo que te apetece y te damos ideas</li>
       <li>¿No entrenas? Elige «solo quiero cocinar» y listo</li>
     </ul>
   </div>
@@ -159,11 +178,9 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
   <div class="sum" id="sum"></div>
   <div id="notes"></div>
   <form class="box" id="sf" role="search" style="margin-top:6px">
-    <h3 style="font-size:22px">Crea tu receta</h3>
-    <label for="q" style="font-size:15px;font-weight:600;margin:6px 0 8px">Pon lo que piensas: qué te apetece, con quién estás, cuánto tiempo tienes… y te proponemos las recetas que mejor encajan.</label>
-    <div class="row"><div style="flex:1 1 260px"><input id="q" type="search" autocomplete="off" placeholder="Ej.: estoy solo, voy a ver una peli y quiero algo dulce y rápido"></div>
-    <div style="flex:0 0 auto"><button type="submit">Crear mi receta</button></div></div>
-    <div class="chips" id="qEx" style="margin-top:10px"></div>
+    <label for="q" style="font:700 22px Poppins,sans-serif;margin-bottom:8px">Crea tu receta</label>
+    <div class="row"><div style="flex:1 1 260px"><input id="q" type="search" autocomplete="off" placeholder="Escribe lo que te apetece"></div>
+    <div style="flex:0 0 auto"><button type="submit">Crear</button></div></div>
     <label for="have" style="font-size:15px;margin:16px 0 6px">¿Qué tienes en casa? (opcional) Escribe tus ingredientes separados por comas o tócalos abajo</label>
     <input id="have" type="text" autocomplete="off" placeholder="Ej.: huevos, arroz, atún, tomate">
     <div class="chips" id="hEx" style="margin-top:10px"></div>
@@ -191,7 +208,7 @@ footer{background:var(--navy);color:#A7B4C6;font-size:14px;padding:24px 0}
 
 <footer><div class="wrap">
   <p><strong style="color:#F3EDE2">Aviso:</strong> las cifras son una estimación orientativa (fórmula de Mifflin-St Jeor) y no sustituyen el consejo de un dietista-nutricionista o un médico. Si eres menor de edad, estás embarazada o en lactancia, o tienes alguna enfermedad o trastorno de la conducta alimentaria, consulta antes a un profesional.</p>
-  <p>Cucharia · Cocina real, ideas inteligentes</p>
+  <p>Cucharia · Cocina real, ideas inteligentes · <a href="privacidad.html" style="color:#F3EDE2">Política de privacidad</a></p>
 </div></footer>
 
 <script>
@@ -251,7 +268,7 @@ const nf=(v,d=0)=>v.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFract
 const kc=r=>4*r.P+4*r.C+9*r.F;
 let st={cat:'todas'},prof=null;
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(_){return d}};
-const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){} window.CUCHARIA?.changed?.()};
 let fav=ld('cucharia-fav',[]),pesos=ld('cucharia-pesos',[]);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=x=>{const [y,m,d]=x.split('-');return d+'/'+m+'/'+y};
@@ -295,7 +312,7 @@ function render(){
   const H=haveList(), S=(st.q||H.length)?buscar(st.q||''):null; $('qInfo').hidden=!S;
   if(S&&H.length){const base=st.q?S.list:R; L=base.map(r=>({r,c:cover(r,H)})).filter(x=>x.c.has>0&&x.c.has/x.c.tot>=.5).sort((a,b)=>(b.c.has/b.c.tot-a.c.has/a.c.tot)||(a.c.miss.length-b.c.miss.length)).slice(0,12).map(x=>x.r);
     S.got=[...S.got,'con lo que tienes: '+$('have').value.split(',').map(x=>x.trim()).filter(Boolean).join(', ')]; S.list=L}
-  if(S){L=S.list;$('qInfo').innerHTML=(S.got.length?'Entendido: <strong>'+esc(S.got.join(' · '))+'</strong>. ':'')+(S.list.length?S.list.length+' ideas para ti.':H.length?'Con esos ingredientes no llegamos a la mitad de ninguna receta: añade alguno más.':'No encontré nada con eso; prueba con otras palabras.')+' <button type="button" class="ghost save" id="qClr" style="margin-left:6px">Quitar búsqueda</button>'}
+  if(S){L=S.list;$('qInfo').innerHTML=(S.list.length?S.list.length+' ideas para ti.':H.length?'Con esos ingredientes no llegamos a la mitad de ninguna receta: añade alguno más.':'No encontré nada con eso; prueba con otras palabras.')+' <button type="button" class="ghost save" id="qClr" style="margin-left:6px">Quitar búsqueda</button>'}
   else if(!cook&&prof.obj!=='mantener'&&c.kcal) L=[...L].sort((a,b)=>b.P/kc(b)-a.P/kc(a));
   $('list').innerHTML=L.length?L.map(r=>{
     const k=kc(r); let f=1;
@@ -333,9 +350,9 @@ function show(){ $('res').hidden=false; $('start').hidden=true; $('edit').hidden
 $('f').addEventListener('submit',e=>{e.preventDefault();
   const p=read(); if(typeof p==='string'){$('err').textContent=p;return}
   $('err').textContent=''; prof=p; st.cat=document.querySelector('input[name=cf]:checked').value;
-  try{localStorage.setItem('cucharia-perfil',JSON.stringify({p,cat:st.cat}))}catch(_){}
+  sv('cucharia-perfil',{p,cat:st.cat});
   show();});
-$('catR').addEventListener('change',e=>{st.cat=e.target.value;try{localStorage.setItem('cucharia-perfil',JSON.stringify({p:prof,cat:st.cat}))}catch(_){} render()});
+$('catR').addEventListener('change',e=>{st.cat=e.target.value;sv('cucharia-perfil',{p:prof,cat:st.cat}); render()});
 const tog=()=>{const c=$('act').value==='0';$('body').hidden=c;$('cookNote').hidden=!c;$('err').textContent=''};
 $('act').addEventListener('change',tog);tog();
 $('meals').addEventListener('change',render); $('rac').addEventListener('input',render);
@@ -370,6 +387,7 @@ function buscar(q){
   const by=(a,b)=>b.s-a.s;
   let list=sc.filter(x=>x.s>0&&x.miss===0).sort(by);
   if(list.length<3) list=[...list,...sc.filter(x=>x.miss===1&&x.s+4>0&&tests.length>1).sort(by)];
+  if(!list.length&&q.trim()) list=[...sc].sort((a,b)=>(b.s-a.s)||(a.r.min-b.r.min)).slice(0,6);
   return {got,list:list.slice(0,8).map(x=>x.r)};
 }
 const STAPLE=/\b(aove|aceite|sal|pimienta|especias?|comino|pimenton|canela|agua|caldo|vinagre|ajo|oregano|curry)\b/;
@@ -386,9 +404,6 @@ $('hEx').innerHTML=HV.map(x=>`<button type="button" class="ghost save" data-h="$
 $('hEx').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;let L=$('have').value.split(',').map(x=>x.trim()).filter(Boolean);
   L=L.includes(b.dataset.h)?L.filter(x=>x!==b.dataset.h):[...L,b.dataset.h];$('have').value=L.join(', ');syncH();render()});
 $('have').addEventListener('change',()=>{syncH();render()});
-const EX=['Estoy solo y voy a ver una peli: algo dulce','Cena ligera y rápida','Algo salado para picar','Mucha proteína para después del gym','Cena de Navidad con invitados','Desayuno rápido'];
-$('qEx').innerHTML=EX.map(x=>`<button type="button" class="ghost save" data-q="${esc(x)}">${esc(x)}</button>`).join('');
-$('qEx').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;$('q').value=b.dataset.q;st.q=b.dataset.q;render()});
 $('sf').addEventListener('submit',e=>{e.preventDefault();st.q=$('q').value.trim();render()});
 $('qInfo').addEventListener('click',e=>{if(e.target.id==='qClr'){st.q='';$('q').value='';$('have').value='';syncH();render()}});
 $('catR').addEventListener('change',()=>{st.q='';$('q').value='';$('have').value='';syncH()},true);
@@ -414,16 +429,21 @@ $('accB').addEventListener('click',()=>{const c=$('cuenta');c.hidden=!c.hidden;i
 $('accX').addEventListener('click',()=>{$('cuenta').hidden=true});
 $('bkB').addEventListener('click',()=>{$('bkOut').value=pack();$('bkOut').hidden=false;$('bkC').hidden=false;$('bkOut').select()});
 $('bkC').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('bkOut').value);$('accMsg').textContent='Código copiado. Guárdalo en un sitio seguro.'}catch(_){$('bkOut').select();$('accMsg').textContent='No se pudo copiar automáticamente: selecciona el código y cópialo a mano.'}});
+function applyData(d){
+  fav=Array.isArray(d.fav)?d.fav.filter(x=>typeof x==='string'):[]; pesos=Array.isArray(d.pesos)?d.pesos.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.f)&&+x.kg>0).map(x=>({f:x.f,kg:+x.kg})):[];
+  try{localStorage.setItem('cucharia-fav',JSON.stringify(fav));localStorage.setItem('cucharia-pesos',JSON.stringify(pesos))}catch(_){}
+  if(d.perfil&&d.perfil.p){try{localStorage.setItem('cucharia-perfil',JSON.stringify(d.perfil))}catch(_){} boot()}
+  accSum();render();
+}
+window.CUCHARIA={get:()=>({perfil:prof?{p:prof,cat:st.cat}:null,fav,pesos}),set:applyData,changed:null};
 $('bkR').addEventListener('click',()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('bkIn').value.trim()))));
-  if(!d||d.v!==1)throw 0; fav=Array.isArray(d.fav)?d.fav.filter(x=>typeof x==='string'):[]; pesos=Array.isArray(d.pesos)?d.pesos.filter(x=>x&&/^\d{4}-\d\d-\d\d$/.test(x.f)&&+x.kg>0).map(x=>({f:x.f,kg:+x.kg})):[];
-  sv('cucharia-fav',fav);sv('cucharia-pesos',pesos);
-  if(d.perfil&&d.perfil.p){sv('cucharia-perfil',d.perfil);boot()}
-  $('bkIn').value='';accSum();$('accMsg').textContent='Datos recuperados.';render();
+  if(!d||d.v!==1)throw 0; applyData(d); window.CUCHARIA.changed?.();
+  $('bkIn').value='';$('accMsg').textContent='Datos recuperados.';
 }catch(_){$('accMsg').textContent='Ese código no es válido. Revisa que lo hayas pegado entero.'}});
 $('delB').addEventListener('click',()=>{if(!delArm){delArm=true;$('delB').textContent='Pulsa otra vez para borrarlo todo';setTimeout(()=>{delArm=false;$('delB').textContent='Borrar todos mis datos'},5000);return}
   delArm=false;$('delB').textContent='Borrar todos mis datos';
   for(const k of ['cucharia-perfil','cucharia-fav','cucharia-pesos'])try{localStorage.removeItem(k)}catch(_){}
-  fav=[];pesos=[];prof=null;st.cat='todas';$('f').reset();tog();$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;accSum();$('accMsg').textContent='Datos borrados de este dispositivo.'});
+  fav=[];pesos=[];prof=null;st.cat='todas';$('f').reset();tog();$('res').hidden=true;$('start').hidden=false;$('edit').hidden=true;accSum();$('accMsg').textContent='Datos borrados de este dispositivo'+(window.CUCHARIA.user?' (tu cuenta en la nube sigue intacta).':'.')});
 
 addEventListener('claude:export',e=>e.detail.setRows('#list',R.map(r=>({Receta:r.n,Categorías:r.t.join(', '),Minutos:r.min,'kcal ración base':kc(r),'Proteína (g)':r.P,'Hidratos (g)':r.C,'Grasas (g)':r.F,Ingredientes:r.ing.map(x=>(x[0]?x[0]+' '+x[1]+' ':'')+x[2].split('|')[0]).join('; '),Pasos:r.pa.join(' ')}))));
 
@@ -434,6 +454,48 @@ function boot(){try{const s=JSON.parse(localStorage.getItem('cucharia-perfil')||
     const o=document.querySelector(`input[name=obj][value=${s.p.obj}]`); if(o)o.checked=true;
     show();}}catch(_){}}
 boot();
+}
+</script>
+<script src="firebase-config.js"></script>
+<script type="module">
+// Cuenta en la nube con Firebase (plan gratuito). Solo se activa si firebase-config.js tiene la configuración.
+const cfg=window.FIREBASE_CONFIG, C=window.CUCHARIA, $=i=>document.getElementById(i);
+if(cfg&&cfg.apiKey&&C){
+  const V='10.12.2', U=`https://www.gstatic.com/firebasejs/${V}/`;
+  const msg=t=>{$('cMsg').textContent=t};
+  const ERR={'auth/email-already-in-use':'Ya existe una cuenta con ese email: pulsa «Entrar».','auth/invalid-email':'Ese email no es válido.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.','auth/invalid-credential':'Email o contraseña incorrectos.','auth/wrong-password':'Email o contraseña incorrectos.','auth/user-not-found':'No hay ninguna cuenta con ese email.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','auth/network-request-failed':'Sin conexión. Revisa tu internet.','auth/requires-recent-login':'Por seguridad, cierra sesión, vuelve a entrar y repite.'};
+  const why=e=>ERR[e?.code]||'Algo ha fallado. Inténtalo de nuevo.';
+  try{
+    const [{initializeApp},A,F]=await Promise.all([import(U+'firebase-app.js'),import(U+'firebase-auth.js'),import(U+'firebase-firestore.js')]);
+    const app=initializeApp(cfg), auth=A.getAuth(app), db=F.getFirestore(app);
+    $('cloud').hidden=false;
+    let applying=false,t=null;
+    const ref=()=>F.doc(db,'users',auth.currentUser.uid);
+    const push=()=>{if(!auth.currentUser||applying)return;clearTimeout(t);t=setTimeout(()=>F.setDoc(ref(),{...C.get(),actualizado:F.serverTimestamp()}).catch(()=>msg('No se pudo guardar en la nube; se reintentará con el próximo cambio.')),800)};
+    C.changed=push;
+    const merge=(loc,rem)=>{const byDate=new Map();for(const x of rem.pesos||[])byDate.set(x.f,x);for(const x of loc.pesos||[])byDate.set(x.f,x);
+      return {perfil:rem.perfil||loc.perfil,fav:[...new Set([...(rem.fav||[]),...(loc.fav||[])])],pesos:[...byDate.values()]}};
+    A.onAuthStateChanged(auth,async u=>{
+      C.user=u||null; $('cOut').hidden=!!u; $('cInside').hidden=!u; $('cWho').textContent=u?u.email:'';
+      $('accB').textContent=u?'Mi cuenta ✓':'Mi cuenta';
+      if(!u)return;
+      try{const snap=await F.getDoc(ref());const m=merge(C.get(),snap.exists()?snap.data():{});
+        applying=true;C.set(m);applying=false;await F.setDoc(ref(),{...m,actualizado:F.serverTimestamp()});
+      }catch(e){applying=false;msg('No se pudieron cargar tus datos de la nube. Revisa tu conexión.')}
+    });
+    const cred=()=>[$('cEmail').value.trim(),$('cPass').value];
+    $('cf').addEventListener('submit',async e=>{e.preventDefault();
+      if(!$('cOk').checked){msg('Para crear la cuenta tienes que aceptar la política de privacidad.');return}
+      try{await A.createUserWithEmailAndPassword(auth,...cred());$('cPass').value='';msg('Cuenta creada. Tus datos ya están guardados en la nube.')}catch(e){msg(why(e))}});
+    $('cIn').addEventListener('click',async()=>{try{await A.signInWithEmailAndPassword(auth,...cred());$('cPass').value='';msg('Has entrado. Tus datos se han sincronizado.')}catch(e){msg(why(e))}});
+    $('cForgot').addEventListener('click',async()=>{const em=$('cEmail').value.trim();if(!em){msg('Escribe tu email arriba y vuelve a pulsar.');return}
+      try{await A.sendPasswordResetEmail(auth,em);msg('Si existe una cuenta con ese email, te hemos enviado un enlace para cambiar la contraseña.')}catch(e){msg(why(e))}});
+    $('cOutB').addEventListener('click',async()=>{await A.signOut(auth);msg('Has cerrado sesión. Tus datos siguen en tu cuenta.')});
+    let arm=false;
+    $('cDel').addEventListener('click',async()=>{if(!arm){arm=true;$('cDel').textContent='Pulsa otra vez para eliminar tu cuenta';setTimeout(()=>{arm=false;$('cDel').textContent='Eliminar mi cuenta'},5000);return}
+      arm=false;$('cDel').textContent='Eliminar mi cuenta';
+      try{const u=auth.currentUser;await F.deleteDoc(ref());await A.deleteUser(u);msg('Tu cuenta y sus datos en la nube se han eliminado.')}catch(e){msg(why(e))}});
+  }catch(e){ /* sin conexión con Firebase: la web sigue funcionando en modo local */ }
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
